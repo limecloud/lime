@@ -95,8 +95,11 @@ Provider 凭证默认使用仅当前用户可访问的文件，不弹出 Keychai
 | `GOOGLE_SEARCH_ENDPOINT` | 完整的 Google 兼容搜索 URL | `https://www.googleapis.com/customsearch/v1` |
 | `GOOGLE_SEARCH_API_KEY` | Google 兼容 API 凭据 | 使用该提供商时必填 |
 | `GOOGLE_SEARCH_ENGINE_ID` | Google 搜索引擎标识 | 使用该提供商时必填 |
+| `FIRECRAWL_API_KEY` | [Firecrawl](https://www.firecrawl.dev/?utm_source=lime&utm_medium=integration) 搜索 API 凭据 | 可选；设置后 `firecrawl` 在默认链路中紧接 `tavily` 执行 |
 
 搜索词和对应凭据会发送到所配置的地址，请使用可信服务。地址非法时该提供商返回错误，继续现有搜索回退链；自定义地址不会改变请求参数或响应格式要求。
+
+`firecrawl` 提供商调用 Firecrawl `/v2/search`。`FIRECRAWL_API_KEY` 未设置或空白时，默认链路保持不变。也可以通过 `WEB_SEARCH_PROVIDER=firecrawl` 将其设为首选，或写入 `WEB_SEARCH_PROVIDER_PRIORITY`。
 
 
 ## 云电脑

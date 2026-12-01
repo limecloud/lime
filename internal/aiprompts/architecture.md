@@ -2094,10 +2094,13 @@ App Server / RuntimeCore tool dispatch
   -> tool-runtime::web_search provider selection
   -> search_endpoint_from_env -> HTTP(S) endpoint validation
   -> existing Bing / Google request and response adapters
+  -> optional Firecrawl /v2/search adapter (only when FIRECRAWL_API_KEY is set)
   -> existing search fallback and tool result projection
 ```
 
 `BING_SEARCH_ENDPOINT` 与 `GOOGLE_SEARCH_ENDPOINT` 仅覆盖对应工具 API 的完整 URL；缺省或空白继续使用供应商地址，非法 URL 或非 HTTP(S) scheme 作为单个提供商失败进入既有回退链。API key、Google engine ID、请求参数、响应格式及工具权限仍由原 owner 处理。该配置不属于模型 Provider 控制面，不新增持久化、协议、搜索后端或网络策略旁路。按敏感路径门禁完成架构确认；责任开发者 root 已核对目录归属、数据流、依赖方向、协议边界与定向回归，实际影响为既有工具 API 的配置扩展。
+
+`firecrawl` 是 `tool-runtime::web_search` 内的可选搜索提供商：仅当 `FIRECRAWL_API_KEY` 非空时才加入默认回退链，位置紧接 `tavily`，其余提供商及相对顺序不变；也可通过 `WEB_SEARCH_PROVIDER` / `WEB_SEARCH_PROVIDER_PRIORITY` 显式选择。请求为 `POST https://api.firecrawl.dev/v2/search`（Bearer 凭据，`limit` 10），`data.web[]` 映射为既有 `SearchResult`，失败作为单个提供商错误进入既有回退链。不新增持久化、协议、依赖或网络策略旁路。
 
 Lime 实时语音采用 OpenAI Realtime WebRTC 的 renderer 会话，不走 Codex 的
 `thread/realtime/*` native thread 生命周期，也不使用 Codex Cloud auth。`model-provider::realtime`

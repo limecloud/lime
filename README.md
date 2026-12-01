@@ -95,8 +95,11 @@ Set these optional variables in the environment that starts Lime or its App Serv
 | `GOOGLE_SEARCH_ENDPOINT` | Full Google-compatible search URL | `https://www.googleapis.com/customsearch/v1` |
 | `GOOGLE_SEARCH_API_KEY` | Google-compatible API credential | Required when using this provider |
 | `GOOGLE_SEARCH_ENGINE_ID` | Google search engine identifier | Required when using this provider |
+| `FIRECRAWL_API_KEY` | [Firecrawl](https://www.firecrawl.dev/?utm_source=lime&utm_medium=integration) search API credential | Optional; when set, `firecrawl` runs right after `tavily` in the default chain |
 
 Choose an endpoint you trust to receive the search query and the provider credential. Invalid endpoint values fail that provider and continue through the existing search fallback chain; an endpoint override does not change the required request or response format.
+
+The `firecrawl` provider calls Firecrawl `/v2/search`. When `FIRECRAWL_API_KEY` is unset or blank, the default chain stays as it is. You can also select it first with `WEB_SEARCH_PROVIDER=firecrawl` or list it in `WEB_SEARCH_PROVIDER_PRIORITY`.
 
 
 ## Cloud computers
