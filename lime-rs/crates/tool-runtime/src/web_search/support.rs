@@ -49,6 +49,7 @@ impl WebSearchCache {
 #[serde(rename_all = "snake_case")]
 enum SearchProviderKind {
     Tavily,
+    Firecrawl,
     MultiSearchEngine,
     BingSearchApi,
     GoogleCustomSearch,
@@ -59,6 +60,7 @@ impl SearchProviderKind {
     fn as_env_value(self) -> &'static str {
         match self {
             Self::Tavily => "tavily",
+            Self::Firecrawl => "firecrawl",
             Self::MultiSearchEngine => "multi_search_engine",
             Self::BingSearchApi => "bing_search_api",
             Self::GoogleCustomSearch => "google_custom_search",
@@ -69,6 +71,7 @@ impl SearchProviderKind {
     fn from_env_value(raw: &str) -> Option<Self> {
         match raw.trim().to_ascii_lowercase().as_str() {
             "tavily" => Some(Self::Tavily),
+            "firecrawl" => Some(Self::Firecrawl),
             "multi_search_engine" => Some(Self::MultiSearchEngine),
             "bing_search_api" => Some(Self::BingSearchApi),
             "google_custom_search" => Some(Self::GoogleCustomSearch),
@@ -78,8 +81,9 @@ impl SearchProviderKind {
     }
 }
 
-const DEFAULT_SEARCH_PROVIDER_PRIORITY: [SearchProviderKind; 5] = [
+const DEFAULT_SEARCH_PROVIDER_PRIORITY: [SearchProviderKind; 6] = [
     SearchProviderKind::Tavily,
+    SearchProviderKind::Firecrawl,
     SearchProviderKind::MultiSearchEngine,
     SearchProviderKind::BingSearchApi,
     SearchProviderKind::GoogleCustomSearch,
@@ -115,7 +119,11 @@ struct SearchRuntimeConfig {
 impl SearchRuntimeConfig {
     fn from_env() -> Self {
         let mut env = HashMap::new();
-        for key in ["WEB_SEARCH_PROVIDER", "WEB_SEARCH_PROVIDER_PRIORITY"] {
+        for key in [
+            "WEB_SEARCH_PROVIDER",
+            "WEB_SEARCH_PROVIDER_PRIORITY",
+            FIRECRAWL_API_KEY_ENV,
+        ] {
             if let Ok(value) = std::env::var(key) {
                 env.insert(key.to_string(), value);
             }
@@ -147,7 +155,12 @@ impl SearchRuntimeConfig {
             }
         }
 
+        let firecrawl_configured =
+            firecrawl_api_key(env.get(FIRECRAWL_API_KEY_ENV).map(String::as_str)).is_some();
         for provider in DEFAULT_SEARCH_PROVIDER_PRIORITY {
+            if provider == SearchProviderKind::Firecrawl && !firecrawl_configured {
+                continue;
+            }
             push_unique_provider(&mut resolved, provider);
         }
 

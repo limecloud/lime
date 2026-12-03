@@ -260,6 +260,19 @@ impl RuntimeWebSearchExecutor {
                     metadata: json!({ "provider": provider.as_env_value() }),
                 })
             }
+            SearchProviderKind::Firecrawl => {
+                let api_key =
+                    firecrawl_api_key(std::env::var(FIRECRAWL_API_KEY_ENV).ok().as_deref())
+                        .map(str::to_string)
+                        .ok_or_else(|| format!("缺少环境变量 {FIRECRAWL_API_KEY_ENV}"))?;
+                let results = self
+                    .search_with_firecrawl(DEFAULT_FIRECRAWL_SEARCH_ENDPOINT, query, &api_key)
+                    .await?;
+                Ok(SearchProviderOutput {
+                    results,
+                    metadata: json!({ "provider": provider.as_env_value() }),
+                })
+            }
             SearchProviderKind::MultiSearchEngine => {
                 self.search_with_multi_search_engine(query).await
             }
@@ -646,9 +659,13 @@ pub fn is_web_search_tool_name(tool_name: &str) -> bool {
 }
 
 include!("web_search/support.rs");
+include!("web_search/firecrawl.rs");
 
 #[cfg(test)]
 mod access_tests;
+
+#[cfg(test)]
+mod firecrawl_tests;
 
 #[cfg(test)]
 mod tests {
@@ -725,7 +742,9 @@ mod tests {
         );
     }
 
-    async fn serve_once(body: &'static str) -> (String, tokio::task::JoinHandle<String>) {
+    pub(super) async fn serve_once(
+        body: &'static str,
+    ) -> (String, tokio::task::JoinHandle<String>) {
         use tokio::io::{AsyncReadExt, AsyncWriteExt};
         let listener = tokio::net::TcpListener::bind("127.0.0.1:0")
             .await
