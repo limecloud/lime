@@ -131,9 +131,9 @@ const ConversationItemLabel = styled.span`
   text-align: left;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 16px;
-  font-weight: 430;
-  line-height: 24px;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
 `;
 
 const ConversationItemActions = styled.div`

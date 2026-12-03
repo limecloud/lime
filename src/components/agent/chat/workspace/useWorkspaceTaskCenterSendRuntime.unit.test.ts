@@ -5,6 +5,7 @@ import {
 } from "./useWorkspaceTaskCenterSendRuntime";
 import { ComposerController } from "@/components/input-kit/ComposerController";
 import type { TaskCenterSessionReadyOptions } from "../homePendingPreview";
+import { acceptedSubmission } from "../hooks/agentSendResult.testFixtures";
 
 describe("shouldSwitchToReadyTaskCenterSession", () => {
   it("实时 active session 已接管首页首发时不应再次切换话题", () => {
@@ -78,6 +79,32 @@ describe("captured TaskCenter send source", () => {
 
   it("allows the original surface without inventing an acceptance", () => {
     expect(isTaskCenterSendSourceCurrent(options, current)).toBe(true);
+  });
+
+  it("allows the matching committed submission before draft promotion", () => {
+    const accepted = { ...options, acceptedResult: acceptedSubmission("ready") };
+    const cleared = {
+      ...current,
+      committedSubmission: true,
+      composerDraftStatus: { ...current.composerDraftStatus, identity: null },
+    };
+
+    expect(isTaskCenterSendSourceCurrent(accepted, cleared, "ready")).toBe(true);
+    expect(isTaskCenterSendSourceCurrent(accepted, cleared, "other")).toBe(false);
+    expect(
+      isTaskCenterSendSourceCurrent(
+        accepted,
+        { ...cleared, committedSubmission: false },
+        "ready",
+      ),
+    ).toBe(false);
+    expect(
+      isTaskCenterSendSourceCurrent(
+        accepted,
+        { ...cleared, navigationEpoch: 8 },
+        "ready",
+      ),
+    ).toBe(false);
   });
 
   it.each([

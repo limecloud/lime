@@ -5,15 +5,43 @@ import { describe, expect, it } from "vitest";
 
 import { DEEPSWE_ADAPTER_VERSION } from "./deepswe-adapter-core.mjs";
 import {
+  adapterArgs,
   aggregateBatch,
   createBatchPlan,
   parseArgs,
 } from "./deepswe-benchmark.mjs";
 import { createDeepSweSourceFixture } from "./fixtures/deepswe-source.mjs";
+import { verifierCompletionStatus } from "./deepswe-failure.mjs";
 
 const repoRoot = process.cwd();
 
 describe("DeepSWE Core batch benchmark", () => {
+  it("passes the selected manifest and source cache to each task adapter", () => {
+    const options = parseArgs([
+      "--run",
+      "--allow-live-provider",
+      "--manifest",
+      ".lime/benchmark/full-113/manifest.json",
+      "--source-root",
+      ".lime/benchmark/full-113/source",
+      "--slice",
+      "full-113",
+    ]);
+    const args = adapterArgs(options, "additional-full-suite-task");
+
+    expect(
+      args.slice(args.indexOf("--manifest"), args.indexOf("--manifest") + 2),
+    ).toEqual(["--manifest", options.manifestPath]);
+    expect(
+      args.slice(
+        args.indexOf("--source-root"),
+        args.indexOf("--source-root") + 2,
+      ),
+    ).toEqual(["--source-root", options.sourceRoot]);
+    expect(args).toContain("additional-full-suite-task");
+    expect(args).toContain("full-113");
+  });
+
   it("plans Smoke 10 and Release 20 with explicit trial counts", () => {
     const fixture = createDeepSweSourceFixture({ repoRoot });
     const options = {
@@ -147,7 +175,7 @@ describe("DeepSWE Core batch benchmark", () => {
             path.join(runDir, "run-context.json"),
             JSON.stringify({
               sourceCommit: "435ee89ec2f2e2289f33b0da4f992f0b7b7266b9",
-              task: { id: taskId, schemaVersion: "1.3" },
+              task: { id: taskId, schemaVersion: "1.3", language: "go" },
               executionContract: {
                 adapterVersion: DEEPSWE_ADAPTER_VERSION,
               },
@@ -156,7 +184,11 @@ describe("DeepSWE Core batch benchmark", () => {
           fs.writeFileSync(
             path.join(runDir, "adapter-result.json"),
             JSON.stringify({
-              status: "verified",
+              status: verifierCompletionStatus({
+                currentChain: { status: "completed" },
+                patch: { bytes: 100 },
+                reward,
+              }),
               runId: `${taskId}-${index + 1}`,
               patch: { bytes: 100 },
               currentChain: {
@@ -187,6 +219,8 @@ describe("DeepSWE Core batch benchmark", () => {
         status: "complete",
         scoreEligible: true,
         infraValid: true,
+        scoredTrialCount: 6,
+        passedTrialCount: 2,
         metrics: {
           passAt3: 0.5,
           passPower3: 0,
@@ -195,6 +229,66 @@ describe("DeepSWE Core batch benchmark", () => {
       expect(summary.metrics.passAt1).toBeCloseTo(1 / 3, 10);
       expect(summary.metrics.budgetTokens.total).toBe(252);
       expect(summary.metrics.wallTimeMs.mean).toBe(10_000);
+
+      const runResult = path.join(runsRoot, "task-b-1", "adapter-result.json");
+      const exhausted = JSON.parse(fs.readFileSync(runResult, "utf8"));
+      exhausted.currentChain.providerStepExhaustion = {
+        reasons: ["provider_steps"],
+      };
+      fs.writeFileSync(runResult, JSON.stringify(exhausted));
+      expect(
+        aggregateBatch({ repoRoot, manifestPath, runsRoot, trials: 3 }),
+      ).toMatchObject({
+        status: "blocked",
+        scoreEligible: false,
+        incompleteTrialCount: 1,
+        metrics: { passAt1: null, passAt3: null, passPower3: null },
+      });
+
+      exhausted.currentChain.status = "timeout";
+      exhausted.currentChain.terminalStatus = "interrupted";
+      exhausted.failure = { owner: "budget", message: "DeepSWE turn timeout" };
+      fs.writeFileSync(runResult, JSON.stringify(exhausted));
+      const scoredTimeout = aggregateBatch({
+        repoRoot,
+        manifestPath,
+        runsRoot,
+        trials: 3,
+      });
+      expect(scoredTimeout.scoreEligible).toBe(true);
+      expect(scoredTimeout.taskStats[1].selectedTrials[0]).toMatchObject({
+        validity: "verified",
+        pass: false,
+        reward: 0,
+        currentChainCompleted: false,
+      });
+
+      exhausted.currentChain.terminalStatus = null;
+      fs.writeFileSync(runResult, JSON.stringify(exhausted));
+      expect(
+        aggregateBatch({ repoRoot, manifestPath, runsRoot, trials: 3 })
+          .scoreEligible,
+      ).toBe(false);
+
+      exhausted.currentChain = { status: "completed" };
+      exhausted.patch = { bytes: 0 };
+      delete exhausted.failure;
+      fs.writeFileSync(runResult, JSON.stringify(exhausted));
+      expect(
+        aggregateBatch({ repoRoot, manifestPath, runsRoot, trials: 3 }),
+      ).toMatchObject({ scoreEligible: true, scoredTrialCount: 6 });
+
+      fs.writeFileSync(
+        path.join(runsRoot, "task-b-1", "test-stdout.txt"),
+        '{"Action":"fail","Package":"example.org/task","FailedBuild":"crypto/internal/fips140/nistec/fiat"}\n',
+      );
+      expect(
+        aggregateBatch({ repoRoot, manifestPath, runsRoot, trials: 3 }),
+      ).toMatchObject({
+        scoreEligible: false,
+        infraFailureCount: 1,
+        scoredTrialCount: 5,
+      });
     } finally {
       fs.rmSync(root, { recursive: true, force: true });
     }

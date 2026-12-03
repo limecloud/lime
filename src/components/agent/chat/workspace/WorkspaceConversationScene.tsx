@@ -78,6 +78,7 @@ type AgentNamespaceTranslation = (
 
 interface WorkspaceChatContentParams {
   landingSurface: WorkspaceConversationLandingSurfaceRuntime;
+  onOpenPluginDirectory?: () => void;
   stepProgressProps?: StepProgressProps | null;
   showChatLayout: boolean;
   compactChrome: boolean;
@@ -135,6 +136,7 @@ function resolveContentSyncNoticeMeta(status: Exclude<SyncStatus, "idle">): {
 
 function renderWorkspaceChatContent({
   landingSurface,
+  onOpenPluginDirectory,
   stepProgressProps,
   showChatLayout,
   compactChrome,
@@ -312,7 +314,10 @@ function renderWorkspaceChatContent({
             </ChatContent>
           ) : (
             <>
-              <EmptyState {...landingSurface.emptyStateProps} />
+              <EmptyState
+                {...landingSurface.emptyStateProps}
+                onOpenPluginDirectory={onOpenPluginDirectory}
+              />
               {landingSurface.composerDraftStatusNode}
             </>
           )}
@@ -522,6 +527,7 @@ export function WorkspaceConversationScene({
   );
   const chatContent = renderWorkspaceChatContent({
     landingSurface,
+    onOpenPluginDirectory,
     stepProgressProps,
     showChatLayout,
     compactChrome,

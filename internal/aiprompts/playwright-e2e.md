@@ -1,33 +1,20 @@
-# Playwright MCP 续测与 E2E
+# Lime GUI 续测与 E2E
 
-## 这份文档回答什么
+## 选择用户入口
 
-本文件说明 AI Agent 在 Lime 中如何继续做 GUI 交互验证，主要回答：
-
-- 什么情况下应该进入 Playwright MCP，而不是只跑本地测试
-- 如何复用现有浏览器标签页和页面状态
-- GUI 续测前最少要做哪些准备
-- 出现 Electron Desktop Host / App Server JSON-RPC2 bridge 缺口、测试夹具误用、控制台报错时该怎么判断
-
-它是 **GUI 续测手册**，不是新的本地 Playwright 测试文件模板。
-
-## 什么时候先读
-
-遇到以下任一情况时，先读本文件：
-
-- 用户说“继续测试”“继续复现”“继续用 Playwright MCP 验证”
-- 需要复用当前浏览器标签页和已有页面状态
-- 需要排查 Electron Desktop Host、App Server JSON-RPC2、测试夹具误用或控制台报错
-- 已经跑过最小 GUI smoke，接下来要做真实页面交互验证
+- 排查已安装的 Lime 时，用 Computer Use 操作原窗口。检查版本、侧栏和主区，先尝试打开报告中的会话，再用无私密信息的短消息验证新建、发送、回复、完成和从侧栏重新打开。已安装应用自带 sidecar，开发服务器、调试端口和 DevBridge 健康检查适用于各自的开发入口。
+- 用户指定 Computer Use 时，实际界面动作沿用此工具。每一步用可访问树或截图确认实际状态，保留卡住的会话及最早失败的动作。需要定位底层原因时，按可读日志和现役 App Server 证据核对同一 Thread/Turn。
+- 浏览器 renderer、DOM 投影和可重复的 Electron fixture 使用 Playwright。下面的 CDP、localhost 和控制台步骤适用于具备这些接口的开发窗口或测试进程。新增自动回归优先复用仓库已有 fixture。
+- Desktop Gate B 所需的协议与运行时证据由[质量工作流](quality-workflow.md)定义。安装态窗口截图、进程可用、live Provider 和自动 fixture 各记录实际覆盖范围。
 
 ## 使用边界
 
-- 优先使用 **Playwright MCP** 做交互验证，不优先编写新的本地 Playwright 测试文件
+- Playwright 交互优先复用已有浏览器测试页或显式打开调试端口的开发窗口。
 - Lime 采用两层证据模型，但只吸收通用思想，不照搬外部项目的命令、目录或证据包名：
   - Gate A 证明 renderer / browser projection 在可控环境下稳定。典型证据包括普通 Chrome CDP、DOM evaluate、screenshot/crop/diff、显式测试路由、stream replay、事件 fixture。它适合发现 UI 崩、路由坏、DOM 不出现、事件投影不稳定、视觉布局漂移等问题，但只能声明“投影没坏”。
   - Gate B 证明真实产品入口和运行时边界能工作。Lime 中必须覆盖 Electron Desktop Host、preload/contextBridge、Electron IPC、`app_server_handle_json_lines`、App Server JSON-RPC2、store/config、RuntimeCore/backend/provider/read model 和用户可见状态。它适合声明“真实产品链路能闭环”。
   - CDP 是两层都可使用的观察 / 操作通道，不自动等于 Gate B。普通 Chrome 打开的 `127.0.0.1:1420` 是 Gate A / `browser mirror`；只有连接到真实 Electron 页签并证明 Electron 壳、IPC、App Server method 和用户可见状态，才可作为 Gate B。
-- 真实交付验证默认走 Electron Desktop Host；如果已有 Electron 以 CDP 调试端口启动，优先用 Playwright `chromium.connectOverCDP("http://127.0.0.1:<port>")` 连接真实 Electron 窗口，再操作 `http://127.0.0.1:1420/?nativeStartup=1` 页签。这是 **本地续测 / 复用当前真实窗口** 的首选方式，不是所有 Electron 自动化的通用首选
+- 真实交付验证默认走 Electron Desktop Host；如果已有 Electron 以 CDP 调试端口启动，优先用 Playwright `chromium.connectOverCDP("http://127.0.0.1:<port>")` 连接真实 Electron 窗口，再操作 `http://127.0.0.1:1420/?nativeStartup=1` 页签。该方式适用于已打开调试端口的开发窗口
 - 新增可重复 CI / fixture 级 Electron 测试时，优先考虑 Playwright 官方 Electron `_electron.launch(...)` 或仓库现有 Electron fixture smoke：它能启动隔离进程、访问 `ElectronApplication`、控制生命周期，更适合确定性回归。CDP attach 只接管既有 Chromium/Electron renderer，Playwright 官方说明其 fidelity 低于 Playwright protocol 连接，因此不应作为需要完整生命周期控制或高级 Playwright 能力的唯一方案
 - 只有没有可用 Electron CDP 端口、只做 renderer 镜像、调试浏览器 fallback，或 Playwright MCP 只能复用浏览器态时，才从普通 Chrome / Chromium 打开 `http://127.0.0.1:1420/`；这种证据必须标记为 `browser mirror`，不能替代真实 Electron CDP / Electron fixture 证据
 - 需要稳定的桌面 Chrome 观感时，优先复用已有 Lime 页签；必须新启 headed 浏览器时，使用固定 profile 的 Chrome 持久化上下文，例如 `channel: 'chrome'` + `launchPersistentContext(userDataDir, { headless: false, viewport: null })`
@@ -36,7 +23,7 @@
 - 当前 GUI 主路径事实源是 `renderer -> preload/contextBridge -> Electron IPC -> app_server_handle_json_lines -> App Server JSON-RPC2 -> RuntimeCore/backend -> 前端投影`。E2E 证据应能对应到 Electron IPC channel、App Server method、JSON-RPC `id/result/error` 或 GUI 可见状态；不要再把 Tauri command、旧 Rust command facade 或裸 `invoke` 当 current 事实源
 - Electron preload 只暴露 allowlist API。按 Electron 官方 IPC 口径，renderer 侧应通过 contextBridge 暴露的函数进入 `ipcRenderer.invoke`，main 侧通过 `ipcMain.handle` 承接；不要在 renderer 直接暴露或调用原始 `ipcRenderer`
 - App Server 调用遵循 JSON-RPC 2.0：请求带 `jsonrpc: "2.0"`、`method`、可选 `params` 与 `id`；响应用同一个 `id` 返回 `result` 或 `error`。排查时优先记录 method、id、result/error，而不是旧命令名
-- Agent 工作区导航成功标准是 current GUI 状态与 App Server read model 对齐，例如输入框可用、会话标题 / turn 内容可见、`agentSession/*` JSON-RPC method 被记录；旧的 renderer 自定义事件或 legacy task-center 事件只能作为 test-only 唤醒辅助，不能当作已进入 current 会话的成功证据
+- Agent 工作区导航成功标准是 current GUI 状态与 App Server read model 对齐，例如输入框可用、会话标题 / turn 内容可见、记录对应的 `thread/read` 与 `turn/start` JSON-RPC 方法；旧的 renderer 自定义事件或 legacy task-center 事件只能作为 test-only 唤醒辅助，不能当作已进入 current 会话的成功证据
 - 能走真实 Electron Desktop Host 和 App Server 就必须走真实链路；浏览器镜像入口暂不支持的原生壳能力只能使用显式测试夹具，并在结论里标为 `test-only / fixture`，不能作为 GUI 主路径交付证据
 - 通过 Electron CDP 连接真实窗口时，先断言 `window.__LIME_ELECTRON__ === true` 且 `window.electronAPI.invoke` 存在；随后从页面内读取 `localStorage.lime_invoke_trace_buffer_v1`，确认关键动作的 `transport` 为 `electron-ipc`，并能看到 `app_server_handle_json_lines` 中的 current JSON-RPC method。不要只以页面文本或 DevBridge `/health` 成功作为主路径证据
 - `lime_invoke_trace_buffer_v1` 可能包含 `save_config` / provider 配置的脱敏不足字段。汇报和落库 evidence 时只保留 method、transport、status、sessionId、turnId、marker、必要片段；不要粘贴完整 config、API key、token、provider secret 或用户私密 prompt

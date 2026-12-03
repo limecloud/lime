@@ -57,6 +57,7 @@ export interface EmptyStateProps extends SkillSelectionSourceProps {
   openedProjects?: ComposerProject[];
   /** 切换当前项目上下文 */
   onProjectContextChange?: (projectId: string | null) => void;
+  onOpenPluginDirectory?: () => void;
   /** 当前会话 ID */
   sessionId?: string | null;
   /** 当前输入栏可显式激活的插件候选 */

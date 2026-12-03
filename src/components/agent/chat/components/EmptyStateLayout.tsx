@@ -21,6 +21,7 @@ const ContentWrapper = styled.div.attrs({
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
+  justify-content: center;
   height: 100%;
   min-height: 100%;
   flex: 0 0 auto;
@@ -29,13 +30,11 @@ const ContentWrapper = styled.div.attrs({
 
 const Welcome = styled.div`
   display: flex;
-  min-height: 7rem;
-  flex: 1;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 1.5rem;
-  padding: 1.5rem 0;
+  gap: 0.75rem;
+  padding: 0 0 1.25rem;
   color: var(--lime-text-strong);
 
   img {
@@ -47,9 +46,9 @@ const Welcome = styled.div`
   h1 {
     margin: 0;
     max-width: 100%;
-    font-size: 2rem;
+    font-size: 1.75rem;
     font-weight: 400;
-    line-height: 2.375rem;
+    line-height: 2.125rem;
     text-align: center;
     overflow-wrap: anywhere;
   }
@@ -92,7 +91,7 @@ const ComposerRegion = styled.div`
   position: relative;
   z-index: 50;
   display: flex;
-  width: min(100%, 46rem);
+  width: min(100%, 640px);
   min-width: 0;
   min-height: fit-content;
   flex-direction: column;

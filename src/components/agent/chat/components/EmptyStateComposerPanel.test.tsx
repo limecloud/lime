@@ -182,7 +182,8 @@ describe("EmptyStateComposerPanel", () => {
     ).toBeNull();
   });
 
-  it("首页项目栏应连接在同一个输入壳内以继承聚焦态", () => {
+  it("首页项目和插件入口在输入卡下方", () => {
+    const onOpenPluginDirectory = vi.fn();
     const container = renderPanel({
       projectId: "default",
       openedProjects: [
@@ -193,6 +194,7 @@ describe("EmptyStateComposerPanel", () => {
         },
       ],
       projectContextModeLabel: "本地模式",
+      onOpenPluginDirectory,
     });
 
     const connectedComposer = container.querySelector(
@@ -210,6 +212,16 @@ describe("EmptyStateComposerPanel", () => {
     expect(projectContextSlot).toBeTruthy();
     expect(connectedComposer?.contains(composer ?? null)).toBe(true);
     expect(connectedComposer?.contains(projectContextSlot ?? null)).toBe(true);
+    expect(composer?.contains(projectContextSlot)).toBe(false);
+    expect(composer?.compareDocumentPosition(projectContextSlot!)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+    const pluginTrigger = Array.from(
+      projectContextSlot!.querySelectorAll("button"),
+    ).find((button) => button.textContent === "插件");
+    expect(pluginTrigger).toBeTruthy();
+    act(() => pluginTrigger?.click());
+    expect(onOpenPluginDirectory).toHaveBeenCalledTimes(1);
   });
 
   it("没有真实项目时不应把 UUID 会话号显示成项目", () => {

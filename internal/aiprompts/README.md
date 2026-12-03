@@ -57,7 +57,7 @@
 - `hooks.md` - 自定义 Hooks
 - `lib.md` - 前端工具库与运行时封装
 - `workspace.md` - Workspace 边界与工作区模型
-- `playwright-e2e.md` - GUI 续测、Playwright MCP、交互验证
+- `playwright-e2e.md` - 安装态 Computer Use 与 Playwright 自动回归
 - `performance-profiling.md` - 性能分析与剖析方法
 
 ### 后端与运行时
@@ -113,7 +113,7 @@
 - **GUI 设计语言**：`.codex/skills/lime-design-language/`
 - **工程质量 / 交付判断**：`.codex/skills/lime-quality-workflow/`
 - **命令边界 / 契约同步**：`.codex/skills/lime-command-boundary/`
-- **GUI 续测 / Playwright MCP**：`.codex/skills/lime-playwright-e2e/`
+- **GUI 续测 / Electron 自动回归**：`.codex/skills/lime-playwright-e2e/`
 - **热力图 / 治理优先级**：`.codex/skills/lime-project-heatmap/`
 - **项目技能提炼**：`.codex/skills/project-skill-factory/`
 

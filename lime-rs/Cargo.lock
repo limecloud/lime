@@ -14,7 +14,7 @@ dependencies = [
 
 [[package]]
 name = "account-provider"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "app-server-protocol",
  "async-trait",
@@ -118,7 +118,7 @@ dependencies = [
 
 [[package]]
 name = "agent-graph-store"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "lime-utils-absolute-path",
  "pretty_assertions",
@@ -133,7 +133,7 @@ dependencies = [
 
 [[package]]
 name = "agent-protocol"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "schemars 1.2.1",
  "serde",
@@ -143,7 +143,7 @@ dependencies = [
 
 [[package]]
 name = "agent-runtime"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "agent-protocol",
  "anyhow",
@@ -273,7 +273,7 @@ dependencies = [
 
 [[package]]
 name = "ansi-escape"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "ansi-to-tui",
  "pretty_assertions",
@@ -353,7 +353,7 @@ checksum = "330a5ed07fa54e4702c9d6c4174f74427fc0ef6e214bbd677ae50a5099946470"
 
 [[package]]
 name = "api"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "anyhow",
  "async-channel",
@@ -389,7 +389,7 @@ dependencies = [
 
 [[package]]
 name = "app-server"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "account-provider",
  "agent-protocol",
@@ -465,7 +465,7 @@ dependencies = [
 
 [[package]]
 name = "app-server-client"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "app-server-protocol",
  "app-server-transport",
@@ -481,7 +481,7 @@ dependencies = [
 
 [[package]]
 name = "app-server-daemon"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "app-server-protocol",
  "app-server-transport",
@@ -493,7 +493,7 @@ dependencies = [
 
 [[package]]
 name = "app-server-protocol"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "agent-protocol",
  "schemars 1.2.1",
@@ -505,7 +505,7 @@ dependencies = [
 
 [[package]]
 name = "app-server-test-client"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "anyhow",
  "app-server-client",
@@ -516,7 +516,7 @@ dependencies = [
 
 [[package]]
 name = "app-server-transport"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "anyhow",
  "app-server-protocol",
@@ -545,7 +545,7 @@ dependencies = [
 
 [[package]]
 name = "apply-patch"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "anyhow",
  "assert_cmd",
@@ -602,7 +602,7 @@ dependencies = [
 
 [[package]]
 name = "arg0"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "anyhow",
  "apply-patch",
@@ -892,7 +892,7 @@ dependencies = [
 
 [[package]]
 name = "async-utils"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "pretty_assertions",
  "rand 0.9.5",
@@ -951,7 +951,7 @@ checksum = "1505bd5d3d116872e7271a6d4e16d81d0c8570876c8de68093a09ac269d8aac0"
 
 [[package]]
 name = "attachment-store"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "pretty_assertions",
  "serde",
@@ -1534,7 +1534,7 @@ dependencies = [
 
 [[package]]
 name = "build-info"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "install-context",
  "pretty_assertions",
@@ -1553,7 +1553,7 @@ checksum = "87a0cf66fd1eb2fb7b822cb78370d82303750809bc6ba855f3f58e517d3238db"
 
 [[package]]
 name = "bwrap"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "cc",
  "libc",
@@ -1914,7 +1914,7 @@ dependencies = [
 
 [[package]]
 name = "cli"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "agent-protocol",
  "anyhow",
@@ -1939,7 +1939,7 @@ dependencies = [
 
 [[package]]
 name = "client"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "eventsource-stream",
  "futures",
@@ -2001,7 +2001,7 @@ dependencies = [
 
 [[package]]
 name = "code-mode"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "anyhow",
  "code-mode-host",
@@ -2019,7 +2019,7 @@ dependencies = [
 
 [[package]]
 name = "code-mode-host"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "axum 0.7.9",
  "code-mode-protocol",
@@ -2035,7 +2035,7 @@ dependencies = [
 
 [[package]]
 name = "code-mode-protocol"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "prost 0.13.5",
  "protoc-bin-vendored",
@@ -2049,7 +2049,7 @@ dependencies = [
 
 [[package]]
 name = "code-mode-runtime"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "base64 0.22.1",
  "code-mode-protocol",
@@ -2064,7 +2064,7 @@ dependencies = [
 
 [[package]]
 name = "collaboration-mode-templates"
-version = "1.180.0"
+version = "1.180.1"
 
 [[package]]
 name = "color_quant"
@@ -2133,7 +2133,7 @@ dependencies = [
 
 [[package]]
 name = "config"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "anyhow",
  "base64 0.22.1",
@@ -2187,7 +2187,7 @@ dependencies = [
 
 [[package]]
 name = "config-schema"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "anyhow",
  "clap",
@@ -2267,7 +2267,7 @@ dependencies = [
 
 [[package]]
 name = "context-fragments"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "pretty_assertions",
  "protocol",
@@ -2384,7 +2384,7 @@ dependencies = [
 
 [[package]]
 name = "core-plugin-common"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "lime-utils-absolute-path",
  "semver",
@@ -3064,7 +3064,7 @@ dependencies = [
 
 [[package]]
 name = "diagnostics"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "libc",
  "pretty_assertions",
@@ -3255,7 +3255,7 @@ dependencies = [
 
 [[package]]
 name = "document-preview"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "flate2",
  "tempfile",
@@ -3609,7 +3609,7 @@ dependencies = [
 
 [[package]]
 name = "exec-server"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "anyhow",
  "api",
@@ -3680,7 +3680,7 @@ dependencies = [
 
 [[package]]
 name = "exec-server-protocol"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "base64 0.22.1",
  "file-system",
@@ -3698,7 +3698,7 @@ dependencies = [
 
 [[package]]
 name = "exec-server-test-support"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "anyhow",
  "exec-server",
@@ -3713,7 +3713,7 @@ dependencies = [
 
 [[package]]
 name = "execpolicy"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "anyhow",
  "caseless",
@@ -3733,7 +3733,7 @@ dependencies = [
 
 [[package]]
 name = "extension-items"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "lime-utils-absolute-path",
  "pretty_assertions",
@@ -3861,7 +3861,7 @@ dependencies = [
 
 [[package]]
 name = "features"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "network-proxy",
  "pretty_assertions",
@@ -3901,7 +3901,7 @@ dependencies = [
 
 [[package]]
 name = "file-search"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "anyhow",
  "clap",
@@ -3917,7 +3917,7 @@ dependencies = [
 
 [[package]]
 name = "file-system"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "bytes",
  "futures",
@@ -3931,7 +3931,7 @@ dependencies = [
 
 [[package]]
 name = "file-watcher"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "notify",
  "pretty_assertions",
@@ -4456,7 +4456,7 @@ dependencies = [
 
 [[package]]
 name = "git-utils"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "anyhow",
  "chrono",
@@ -5152,7 +5152,7 @@ dependencies = [
 
 [[package]]
 name = "guardian-context"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "context-fragments",
  "history",
@@ -5437,7 +5437,7 @@ dependencies = [
 
 [[package]]
 name = "history"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "anyhow",
  "lime-utils-absolute-path",
@@ -5497,7 +5497,7 @@ dependencies = [
 
 [[package]]
 name = "hooks"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "anyhow",
  "async-channel",
@@ -5579,7 +5579,7 @@ dependencies = [
 
 [[package]]
 name = "http-client"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "bytes",
  "curl",
@@ -5618,7 +5618,7 @@ dependencies = [
 
 [[package]]
 name = "http-headers-helper"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "anyhow",
  "http",
@@ -6237,7 +6237,7 @@ dependencies = [
 
 [[package]]
 name = "install-context"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "lime-utils-absolute-path",
  "pretty_assertions",
@@ -6604,7 +6604,7 @@ dependencies = [
 
 [[package]]
 name = "keyring-store"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "keyring",
  "pretty_assertions",
@@ -6757,7 +6757,7 @@ dependencies = [
 
 [[package]]
 name = "lime-agent"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "agent-protocol",
  "agent-runtime",
@@ -6792,7 +6792,7 @@ dependencies = [
 
 [[package]]
 name = "lime-config"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "async-trait",
  "lime-core",
@@ -6808,7 +6808,7 @@ dependencies = [
 
 [[package]]
 name = "lime-core"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "agent-protocol",
  "async-trait",
@@ -6849,7 +6849,7 @@ dependencies = [
 
 [[package]]
 name = "lime-gateway"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "aes 0.8.4",
  "async-trait",
@@ -6877,7 +6877,7 @@ dependencies = [
 
 [[package]]
 name = "lime-infra"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "age",
  "anyhow",
@@ -6911,7 +6911,7 @@ dependencies = [
 
 [[package]]
 name = "lime-mcp"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "agent-protocol",
  "anyhow",
@@ -6942,7 +6942,7 @@ dependencies = [
 
 [[package]]
 name = "lime-media-runtime"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "axum 0.7.9",
  "base64 0.22.1",
@@ -6961,7 +6961,7 @@ dependencies = [
 
 [[package]]
 name = "lime-permissions"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "anyhow",
  "globset",
@@ -6980,7 +6980,7 @@ dependencies = [
 
 [[package]]
 name = "lime-processor"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "async-trait",
  "lime-core",
@@ -7020,7 +7020,7 @@ dependencies = [
 
 [[package]]
 name = "lime-server"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "agent-protocol",
  "async-stream",
@@ -7063,7 +7063,7 @@ dependencies = [
 
 [[package]]
 name = "lime-server-utils"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "axum 0.7.9",
  "futures",
@@ -7078,7 +7078,7 @@ dependencies = [
 
 [[package]]
 name = "lime-services"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "age",
  "anyhow",
@@ -7132,7 +7132,7 @@ dependencies = [
 
 [[package]]
 name = "lime-skills"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "async-trait",
  "dirs 5.0.1",
@@ -7154,7 +7154,7 @@ dependencies = [
 
 [[package]]
 name = "lime-utils-absolute-path"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "dirs 6.0.0",
  "dunce",
@@ -7168,7 +7168,7 @@ dependencies = [
 
 [[package]]
 name = "lime-utils-path"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "dunce",
  "lime-utils-absolute-path",
@@ -7179,7 +7179,7 @@ dependencies = [
 
 [[package]]
 name = "lime-utils-path-uri"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "base64 0.22.1",
  "lime-utils-absolute-path",
@@ -7195,14 +7195,14 @@ dependencies = [
 
 [[package]]
 name = "lime-utils-template"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "pretty_assertions",
 ]
 
 [[package]]
 name = "lime-websocket"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "axum 0.7.9",
  "chrono",
@@ -7263,7 +7263,7 @@ checksum = "32a66949e030da00e8c7d4434b251670a91556f4144941d37452769c25d58a53"
 
 [[package]]
 name = "linux-sandbox"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "clap",
  "indexmap 2.14.2",
@@ -7534,7 +7534,7 @@ dependencies = [
 
 [[package]]
 name = "memories-read"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "agent-protocol",
  "lime-utils-absolute-path",
@@ -7547,7 +7547,7 @@ dependencies = [
 
 [[package]]
 name = "mermaid"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "insta",
  "pretty_assertions",
@@ -7556,7 +7556,7 @@ dependencies = [
 
 [[package]]
 name = "message-history"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "config",
  "memchr",
@@ -7627,7 +7627,7 @@ dependencies = [
 
 [[package]]
 name = "model-provider"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "agent-protocol",
  "anyhow",
@@ -7652,7 +7652,7 @@ dependencies = [
 
 [[package]]
 name = "model-provider-info"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "client",
  "http",
@@ -7670,7 +7670,7 @@ dependencies = [
 
 [[package]]
 name = "model-routing-core"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "agent-protocol",
  "app-server-protocol",
@@ -7716,7 +7716,7 @@ dependencies = [
 
 [[package]]
 name = "mxc-sandbox"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "anyhow",
  "flatbuffers",
@@ -7814,7 +7814,7 @@ dependencies = [
 
 [[package]]
 name = "network-proxy"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "anyhow",
  "aws-credential-types",
@@ -8725,7 +8725,7 @@ dependencies = [
 
 [[package]]
 name = "otel"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "api",
  "bytes",
@@ -9180,7 +9180,7 @@ checksum = "b4596b6d070b27117e987119b4dac604f3c58cfb0b191112e24771b2faeac1a6"
 
 [[package]]
 name = "plugin"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "config",
  "core-plugin-common",
@@ -9196,7 +9196,7 @@ dependencies = [
 
 [[package]]
 name = "plugin-host"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "futures",
  "libc",
@@ -9467,7 +9467,7 @@ dependencies = [
 
 [[package]]
 name = "process-hardening"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "libc",
  "pretty_assertions",
@@ -9498,7 +9498,7 @@ dependencies = [
 
 [[package]]
 name = "prompts"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "anyhow",
  "collaboration-mode-templates",
@@ -9675,7 +9675,7 @@ checksum = "95067976aca6421a523e491fce939a3e65249bac4b977adee0ee9771568e8aa3"
 
 [[package]]
 name = "protocol"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "anyhow",
  "async-utils",
@@ -9722,7 +9722,7 @@ dependencies = [
 
 [[package]]
 name = "protocol-test-support"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "protocol",
  "uuid",
@@ -10688,7 +10688,7 @@ checksum = "1e061d1b48cb8d38042de4ae0a7a6401009d6143dc80d2e2d6f31f0bdd6470c7"
 
 [[package]]
 name = "response-debug-context"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "api",
  "base64 0.22.1",
@@ -10761,7 +10761,7 @@ dependencies = [
 
 [[package]]
 name = "rmcp-client"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "anyhow",
  "api",
@@ -10827,7 +10827,7 @@ dependencies = [
 
 [[package]]
 name = "rollout"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "anyhow",
  "chrono",
@@ -11122,7 +11122,7 @@ dependencies = [
 
 [[package]]
 name = "sandboxing"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "anyhow",
  "dunce",
@@ -11353,7 +11353,7 @@ dependencies = [
 
 [[package]]
 name = "secrets"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "age",
  "anyhow",
@@ -11756,7 +11756,7 @@ dependencies = [
 
 [[package]]
 name = "shell-command"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "agent-protocol",
  "anyhow",
@@ -11913,7 +11913,7 @@ checksum = "b2aa850e253778c88a04c3d7323b043aeda9d3e30d5971937c1855769763678e"
 
 [[package]]
 name = "skills"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "agent-protocol",
  "include_dir",
@@ -12320,7 +12320,7 @@ dependencies = [
 
 [[package]]
 name = "state"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "anyhow",
  "chrono",
@@ -12365,7 +12365,7 @@ dependencies = [
 
 [[package]]
 name = "stdio-to-uds"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "anyhow",
  "pretty_assertions",
@@ -12663,7 +12663,7 @@ dependencies = [
 
 [[package]]
 name = "tcp-tunnel"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "anyhow",
  "base64 0.22.1",
@@ -12765,7 +12765,7 @@ dependencies = [
 
 [[package]]
 name = "terminal-detection"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "pretty_assertions",
  "tracing",
@@ -12852,7 +12852,7 @@ dependencies = [
 
 [[package]]
 name = "test-binary-support"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "arg0",
  "tempfile",
@@ -12973,7 +12973,7 @@ dependencies = [
 
 [[package]]
 name = "thread-store"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "agent-protocol",
  "chrono",
@@ -13412,7 +13412,7 @@ dependencies = [
 
 [[package]]
 name = "tool-runtime"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "agent-protocol",
  "anyhow",
@@ -13480,7 +13480,7 @@ dependencies = [
 
 [[package]]
 name = "tools"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "anyhow",
  "attachment-store",
@@ -13804,7 +13804,7 @@ dependencies = [
 
 [[package]]
 name = "tui"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "agent-protocol",
  "ansi-escape",
@@ -13937,7 +13937,7 @@ checksum = "2896d95c02a80c6d6a5d6e953d479f5ddf2dfdb6a244441010e373ac0fb88971"
 
 [[package]]
 name = "uds"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "async-io",
  "libc",
@@ -14130,7 +14130,7 @@ checksum = "daf8dba3b7eb870caf1ddeed7bc9d2a049f3cfdfae7cb521b087cc33ae4c49da"
 
 [[package]]
 name = "user-verification"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "base64 0.22.1",
  "block2 0.6.2",
@@ -14178,14 +14178,14 @@ checksum = "3a3b425286980a367278453f3b6d28cdcb134b574e5a35824a6ff5eebad50bb6"
 
 [[package]]
 name = "utils-approval-presets"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "protocol",
 ]
 
 [[package]]
 name = "utils-cache"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "lru",
  "sha1 0.10.7",
@@ -14194,7 +14194,7 @@ dependencies = [
 
 [[package]]
 name = "utils-cargo-bin"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "assert_cmd",
  "runfiles",
@@ -14203,7 +14203,7 @@ dependencies = [
 
 [[package]]
 name = "utils-cli"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "clap",
  "pretty_assertions",
@@ -14215,15 +14215,15 @@ dependencies = [
 
 [[package]]
 name = "utils-elapsed"
-version = "1.180.0"
+version = "1.180.1"
 
 [[package]]
 name = "utils-fuzzy-match"
-version = "1.180.0"
+version = "1.180.1"
 
 [[package]]
 name = "utils-home-dir"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "dirs 6.0.0",
  "lime-utils-absolute-path",
@@ -14233,7 +14233,7 @@ dependencies = [
 
 [[package]]
 name = "utils-image"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "base64 0.22.1",
  "image",
@@ -14246,7 +14246,7 @@ dependencies = [
 
 [[package]]
 name = "utils-json-to-toml"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "pretty_assertions",
  "serde_json",
@@ -14255,7 +14255,7 @@ dependencies = [
 
 [[package]]
 name = "utils-model-facing-id"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "blake3",
  "pretty_assertions",
@@ -14268,7 +14268,7 @@ dependencies = [
 
 [[package]]
 name = "utils-output-truncation"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "pretty_assertions",
  "protocol",
@@ -14278,7 +14278,7 @@ dependencies = [
 
 [[package]]
 name = "utils-plugins"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "exec-server",
  "exec-server-protocol",
@@ -14292,7 +14292,7 @@ dependencies = [
 
 [[package]]
 name = "utils-process"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "pretty_assertions",
  "tokio",
@@ -14300,7 +14300,7 @@ dependencies = [
 
 [[package]]
 name = "utils-pty"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "anyhow",
  "ctor 0.4.3",
@@ -14319,7 +14319,7 @@ dependencies = [
 
 [[package]]
 name = "utils-readiness"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "assert_matches",
  "pretty_assertions",
@@ -14329,7 +14329,7 @@ dependencies = [
 
 [[package]]
 name = "utils-redacted-string"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "schemars 0.8.22",
  "serde",
@@ -14337,14 +14337,14 @@ dependencies = [
 
 [[package]]
 name = "utils-rustls-provider"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "rustls",
 ]
 
 [[package]]
 name = "utils-sandbox-summary"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "lime-utils-absolute-path",
  "lime-utils-path-uri",
@@ -14354,7 +14354,7 @@ dependencies = [
 
 [[package]]
 name = "utils-sleep-inhibitor"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "core-foundation 0.9.4",
  "libc",
@@ -14364,14 +14364,14 @@ dependencies = [
 
 [[package]]
 name = "utils-stream-parser"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "pretty_assertions",
 ]
 
 [[package]]
 name = "utils-string"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "pretty_assertions",
  "regex-lite",
@@ -14701,7 +14701,7 @@ dependencies = [
 
 [[package]]
 name = "websocket-auth"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "anyhow",
  "base64 0.22.1",
@@ -14720,7 +14720,7 @@ dependencies = [
 
 [[package]]
 name = "websocket-client"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "futures",
  "http-client",
@@ -15334,7 +15334,7 @@ dependencies = [
 
 [[package]]
 name = "windows-sandbox"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "anyhow",
  "base64 0.22.1",
@@ -15833,7 +15833,7 @@ dependencies = [
 
 [[package]]
 name = "worktree"
-version = "1.180.0"
+version = "1.180.1"
 dependencies = [
  "anyhow",
  "dunce",

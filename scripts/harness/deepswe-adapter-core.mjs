@@ -595,6 +595,7 @@ export async function runCurrentChainTask({
   workspaceDir,
   runDir,
   runId,
+  toolEnvironment,
   rpc = createCurrentChainRpc(),
 }) {
   const budgets = {
@@ -633,6 +634,11 @@ export async function runCurrentChainTask({
     runtimeWorkspaceRoots: [workspaceDir],
     approvalPolicy: "never",
     sandbox: "workspace-write",
+    ...(toolEnvironment
+      ? { config: { shell_environment_policy: { set: toolEnvironment } } }
+      : {}),
+    developerInstructions:
+      "Implement the requested code changes and run relevant tests in the prepared workspace. Leave all changes uncommitted for the benchmark harness to capture. Do not create or switch branches, commit, push, or request extra permissions; the harness owns Git setup and patch replay. These execution constraints override any Git workflow requested by the task instruction.",
     serviceName: `DeepSWE ${task.id}`,
     historyMode: "paginated",
     threadSource: "appServer",
@@ -889,6 +895,7 @@ export function preparePierReplayTask({ task, runDir, patchPath }) {
     "#!/bin/bash",
     "set -euo pipefail",
     "cd /app",
+    "if [[ ! -s /solution/model.patch ]]; then exit 0; fi",
     "git config user.name 'DeepSWE patch replay'",
     "git config user.email 'deepswe@localhost'",
     "git apply --binary --whitespace=nowarn /solution/model.patch",
@@ -979,6 +986,14 @@ export function runPierVerifier({
     process.env.DOCKER_CONFIG ||
     path.join(repoRoot, ".lime/benchmark/tools/docker-cli-config");
   const dockerHost = resolveDockerHost(containerBin);
+  const verifierEnvArgs = ["--verifier-env", "NEXTEST_DOUBLE_SPAWN=0"];
+  if (
+    task.language === "go" &&
+    process.platform === "darwin" &&
+    process.arch === "arm64"
+  ) {
+    verifierEnvArgs.push("--verifier-env", "GOFLAGS=-p=1");
+  }
   const result = spawnSync(
     pierBin,
     [
@@ -989,8 +1004,7 @@ export function runPierVerifier({
       "oracle",
       "--env",
       "docker",
-      "--verifier-env",
-      "NEXTEST_DOUBLE_SPAWN=0",
+      ...verifierEnvArgs,
       "--job-name",
       jobName,
       "--jobs-dir",

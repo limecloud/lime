@@ -16,6 +16,7 @@ import {
   taskIdsForSlice,
   writeJson,
 } from "./deepswe-adapter-core.mjs";
+import { canScoreTrial } from "./deepswe-failure.mjs";
 
 export const DEEPSWE_BATCH_SCHEMA = "deepswe-batch-summary-v1";
 export const DEFAULT_BATCH_OUTPUT =
@@ -153,8 +154,8 @@ Usage:
   node scripts/harness/deepswe-benchmark.mjs --aggregate --slice release-20 --trials 3
 
 The aggregate is score-eligible only when every trial has current source/adapter/schema
-identity, a non-empty patch, completed current-chain evidence, and reward.json,
-ctrf.json and test-stdout.txt from the same Pier run.
+identity, a settled candidate (including an empty diff), and reward.json, ctrf.json
+and test-stdout.txt from the same Pier run.
 `;
 }
 
@@ -276,6 +277,17 @@ function trialIdentity({ context, manifest }) {
   };
 }
 
+function hasGoToolchainBuildFailure(context, runDir, evidence) {
+  if (context?.task?.language !== "go") return false;
+  const stdoutPath = resolveEvidencePath(runDir, evidence["test-stdout.txt"]);
+  return (
+    fs.existsSync(stdoutPath) &&
+    /"FailedBuild"\s*:\s*"(?:internal|crypto|hash|runtime)(?:\/[^"]+)?"/.test(
+      fs.readFileSync(stdoutPath, "utf8"),
+    )
+  );
+}
+
 function classifyTrial({ runDir, result, context, manifest }) {
   const identity = trialIdentity({ context, manifest });
   const taskId = normalizeString(context?.task?.id);
@@ -291,6 +303,7 @@ function classifyTrial({ runDir, result, context, manifest }) {
     taskId,
     runDir,
     resultStatus: normalizeString(result?.status),
+    failureOwner: normalizeString(result?.failure?.owner) || null,
     patchBytes,
     currentChainCompleted,
     identity,
@@ -313,14 +326,22 @@ function classifyTrial({ runDir, result, context, manifest }) {
       reason: identity.failed.join(","),
     };
   }
+  if (hasGoToolchainBuildFailure(context, runDir, evidence)) {
+    return {
+      ...base,
+      validity: "infra_failure",
+      reason: "Go verifier failed to compile a standard library package",
+    };
+  }
+  const hasScoredResult =
+    (reward === 0 || reward === 1) &&
+    ["verified", "verified_with_product_failure"].includes(base.resultStatus);
   if (
-    base.resultStatus === "verified" &&
-    patchBytes > 0 &&
-    currentChainCompleted &&
-    missingArtifacts.length === 0 &&
-    reward != null
+    hasScoredResult &&
+    canScoreTrial(result?.currentChain, result?.patch, result?.failure) &&
+    missingArtifacts.length === 0
   ) {
-    return { ...base, validity: "verified", pass: reward > 0 };
+    return { ...base, validity: "verified", pass: reward === 1 };
   }
   const owner = normalizeString(result?.failure?.owner);
   const blocked =
@@ -331,10 +352,10 @@ function classifyTrial({ runDir, result, context, manifest }) {
     ...base,
     validity: blocked ? "infra_failure" : "incomplete",
     reason:
-      missingArtifacts.length > 0
+      normalizeString(result?.failure?.message) ||
+      (missingArtifacts.length > 0
         ? `missing:${missingArtifacts.join(",")}`
-        : normalizeString(result?.failure?.message) ||
-          "trial is not verifier-complete",
+        : "trial is not verifier-complete"),
   };
 }
 
@@ -391,6 +412,7 @@ export function aggregateBatch({
       (record) => record.validity === "verified",
     );
     const passCount = verified.filter((record) => record.pass).length;
+    const fullyScored = verified.length === trials && extraTrialCount === 0;
     return {
       taskId,
       expectedTrials: trials,
@@ -399,12 +421,9 @@ export function aggregateBatch({
       extraTrialCount,
       staleIdentityCount,
       passCount,
-      passAt1:
-        selected.length === trials ? passAtK(passCount, trials, 1) : null,
-      passAt3:
-        selected.length === trials ? passAtK(passCount, trials, 3) : null,
-      passPower3:
-        selected.length === trials && trials === 3 ? passCount === 3 : null,
+      passAt1: fullyScored ? passAtK(passCount, trials, 1) : null,
+      passAt3: fullyScored ? passAtK(passCount, trials, 3) : null,
+      passPower3: fullyScored && trials === 3 ? passCount === 3 : null,
       status:
         selected.length !== trials || extraTrialCount > 0
           ? "missing_trials"
@@ -424,6 +443,9 @@ export function aggregateBatch({
     .map((task) => task.passPower3)
     .filter((value) => value != null);
   const allSelected = taskStats.flatMap((task) => task.selectedTrials);
+  const scoredTrialCount = allSelected.filter(
+    (record) => record.validity === "verified",
+  ).length;
   const taskIdSet = new Set(taskIds);
   const invalidIdentityCount = records.filter(
     (record) =>
@@ -462,6 +484,11 @@ export function aggregateBatch({
     trialsPerTask: trials,
     taskCount: taskIds.length,
     observedRunCount: records.length,
+    scoredTrialCount,
+    passedTrialCount: taskStats.reduce(
+      (total, task) => total + task.passCount,
+      0,
+    ),
     invalidIdentityCount,
     infraFailureCount,
     incompleteTrialCount,
@@ -502,7 +529,7 @@ export function aggregateBatch({
   };
 }
 
-function adapterArgs(options, taskId) {
+export function adapterArgs(options, taskId) {
   const args = [
     adapterPath,
     "--task",
@@ -514,6 +541,8 @@ function adapterArgs(options, taskId) {
     "--allow-live-provider",
   ];
   const values = [
+    ["--manifest", options.manifestPath],
+    ["--source-root", options.sourceRoot],
     ["--provider", options.provider],
     ["--model", options.model],
     ["--transport", options.transport],

@@ -7,6 +7,8 @@ import { ComposerController } from "@/components/input-kit";
 import type { ComposerEditorHandle } from "@/components/input-kit";
 import React, { useRef, useState } from "react";
 import styled from "styled-components";
+import { Puzzle } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 import { InputbarAccessModeSelect } from "./Inputbar/components/InputbarAccessModeSelect";
 import { InputbarCore } from "./Inputbar/components/InputbarCore";
@@ -28,35 +30,29 @@ import type { ModelReasoningEffortLevel } from "@/lib/types/modelRegistry";
 import type { BaseComposerSendMetadata } from "@/components/input-kit";
 const ConnectedComposerShell = styled.div`
   width: 100%;
-  border: 0.5px solid var(--lime-composer-border);
-  border-radius: 22px;
-  background: var(--lime-composer-surface);
+
+  > div:first-child {
+    padding: 0;
+  }
 
   [data-testid="inputbar-core-container"] {
-    border: 0;
-    border-radius: 0 0 22px 22px;
-    background: transparent;
-    box-shadow: none;
+    position: relative;
+    z-index: 1;
   }
 
   [data-testid="composer-editor"] {
     min-height: 44px;
-    padding-top: 7px;
+    padding-top: 0;
     font-size: 14px;
     line-height: 1.5;
   }
 
   [data-testid="inputbar-context-bar-slot"] {
-    width: 100%;
-    margin: 0;
-    padding: 4px 14px 0;
-    border: 0;
-    border-radius: 22px 22px 0 0;
-    background: transparent;
-  }
-
-  &:focus-within {
-    border-color: var(--lime-composer-border-focus);
+    margin: -12px 14px 0;
+    padding: 14px 6px 4px;
+    min-height: 52px;
+    border-radius: 0 0 17px 17px;
+    background: var(--lime-composer-context-surface);
   }
 `;
 
@@ -95,6 +91,7 @@ interface EmptyStateComposerPanelProps {
   projectId?: string | null;
   openedProjects?: ComposerProject[];
   onProjectContextChange?: (projectId: string | null) => void;
+  onOpenPluginDirectory?: () => void;
   projectOpen?: boolean;
   onProjectOpenChange?: (open: boolean) => void;
   projectContextModeLabel?: string;
@@ -149,6 +146,7 @@ export function EmptyStateComposerPanel({
   projectId = null,
   openedProjects = [],
   onProjectContextChange,
+  onOpenPluginDirectory,
   projectOpen,
   onProjectOpenChange,
   projectContextModeLabel,
@@ -175,6 +173,7 @@ export function EmptyStateComposerPanel({
   pathReferences = [],
   onRemovePathReference,
 }: EmptyStateComposerPanelProps) {
+  const { t } = useTranslation("navigation");
   const [fallbackController] = useState(
     () => controller ?? new ComposerController({ text: input }),
   );
@@ -321,7 +320,7 @@ export function EmptyStateComposerPanel({
   const projectContextBar = (
     <div
       data-testid="inputbar-context-bar-slot"
-      className="flex min-h-8 w-full items-center bg-[color:var(--lime-composer-context-surface)] px-4 py-1.5"
+      className="flex min-w-0 items-center"
     >
       <ComposerUtilityBar
         projectId={projectId}
@@ -331,6 +330,21 @@ export function EmptyStateComposerPanel({
         onProjectOpenChange={onProjectOpenChange}
         modeLabel={projectContextModeLabel}
         branchLabel={projectContextBranchLabel}
+        compactModeTrigger
+        className="w-full"
+        projectMenuSide="top"
+        projectAccessory={
+          onOpenPluginDirectory ? (
+            <button
+              type="button"
+              className="inline-flex h-7 items-center gap-1.5 rounded-md px-2 text-xs hover:bg-[color:var(--lime-surface-hover)]"
+              onClick={onOpenPluginDirectory}
+            >
+              <Puzzle aria-hidden="true" className="h-3.5 w-3.5" />
+              {t("navigation.sidebar.items.plugins")}
+            </button>
+          ) : undefined
+        }
         copy={inputbarCopy.projectContext}
       />
     </div>
@@ -338,7 +352,6 @@ export function EmptyStateComposerPanel({
   return (
     <>
       <ConnectedComposerShell data-testid="inputbar-connected-composer">
-        {projectContextBar}
         <InputbarCore
           uiCopy={inputbarCopy}
           controller={resolvedController}
@@ -371,6 +384,7 @@ export function EmptyStateComposerPanel({
           showEditorExpandButton={false}
           contextualSuggestions={contextualSuggestions}
         />
+        {projectContextBar}
       </ConnectedComposerShell>
     </>
   );

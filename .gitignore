@@ -70,6 +70,7 @@ internal/exec-plans/*
 !internal/exec-plans/codex-sidebar-sections-20261020.md
 !internal/exec-plans/conversation-projection-cleanup-20261020.md
 !internal/exec-plans/codex-composer-auto-layout-20261020.md
+!internal/exec-plans/installed-composer-session-20261203.md
 !internal/exec-plans/codex-request-user-input-alignment-20261020.md
 !internal/exec-plans/codex-memory-agent-harness-alignment.md
 !internal/exec-plans/codex-thread-fork-alignment.md
@@ -631,6 +632,18 @@ nul
 !.codex/skills/
 .codex/skills/*
 !.codex/skills/README.md
+!.codex/skills/lime-product-e2e-loop/
+.codex/skills/lime-product-e2e-loop/*
+!.codex/skills/lime-product-e2e-loop/SKILL.md
+!.codex/skills/lime-product-e2e-loop/agents/
+.codex/skills/lime-product-e2e-loop/agents/*
+!.codex/skills/lime-product-e2e-loop/agents/openai.yaml
+!.codex/skills/lime-playwright-e2e/
+.codex/skills/lime-playwright-e2e/*
+!.codex/skills/lime-playwright-e2e/SKILL.md
+!.codex/skills/lime-playwright-e2e/agents/
+.codex/skills/lime-playwright-e2e/agents/*
+!.codex/skills/lime-playwright-e2e/agents/openai.yaml
 !.codex/skills/lime-governance/
 .codex/skills/lime-governance/*
 !.codex/skills/lime-governance/SKILL.md

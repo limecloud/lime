@@ -13,6 +13,7 @@ import { parsePersistedDraftScope } from "@/lib/api/persistedAtomProtocol";
 import {
   isRuntimeSubmissionAccepted,
   normalizeRuntimeSubmissionResult,
+  type RuntimeSubmissionAcceptance,
 } from "@/components/agent/chat/hooks/agentSendResult";
 import type {
   DraftIdentity,
@@ -94,6 +95,7 @@ type TokenContext = { binding: Binding; lane: DraftLane };
 type CaptureContext = {
   binding: Binding | null;
   settled: Promise<boolean> | null;
+  committedReceipt?: RuntimeSubmissionAcceptance;
 };
 
 function freeze<T>(value: T, seen = new WeakSet<object>()): T {
@@ -383,6 +385,25 @@ export class ComposerDraftCoordinator {
     return capture;
   }
 
+  isSubmissionCommitted(
+    capture: ComposerDraftCapture,
+    receipt: RuntimeSubmissionAcceptance,
+  ): boolean {
+    const committed = this.#captures.get(capture)?.committedReceipt;
+    return (
+      committed?.kind === receipt.kind &&
+      committed.sessionId === receipt.sessionId &&
+      committed.threadId === receipt.threadId &&
+      committed.clientUserMessageId === receipt.clientUserMessageId &&
+      (receipt.kind === "queue"
+        ? committed.kind === "queue" &&
+          committed.queuedSubmissionId === receipt.queuedSubmissionId
+        : committed.kind !== "queue" && committed.turnId === receipt.turnId) &&
+      capture.receipt.kind === "accepted" &&
+      this.#controller.getSnapshot().revision === capture.receipt.revision + 1
+    );
+  }
+
   /** Runtime acceptance is already settled; this promise only represents local cleanup. */
   settleSubmission(
     capture: ComposerDraftCapture,
@@ -393,14 +414,13 @@ export class ComposerDraftCoordinator {
     if (!context || capture.receipt.kind !== "accepted")
       return Promise.resolve(false);
     if (context.settled) return context.settled;
+    let accepted;
     try {
-      if (
-        !isRuntimeSubmissionAccepted(normalizeRuntimeSubmissionResult(result))
-      )
-        return Promise.resolve(false);
+      accepted = normalizeRuntimeSubmissionResult(result);
     } catch {
       return Promise.resolve(false);
     }
+    if (!isRuntimeSubmissionAccepted(accepted)) return Promise.resolve(false);
     const token = capture.binding;
     const tracked = token && this.#tokens.get(token);
     if (capture.receipt.target === "interrupt") return Promise.resolve(false);
@@ -476,6 +496,7 @@ export class ComposerDraftCoordinator {
       ),
     );
     if (committed && context.binding) {
+      context.committedReceipt = accepted.receipt;
       context.binding.clearing = tracked.lane;
       this.#retire(context.binding);
       // commit notifies synchronously. A subscriber may edit the freshly cleared

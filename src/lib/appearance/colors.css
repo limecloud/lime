@@ -104,6 +104,7 @@
   --lime-composer-context-surface-focus: #f0f0f0;
   --lime-composer-border: #d9d9d9;
   --lime-composer-border-focus: #bbbbbb;
+  --lime-composer-shadow: 0 2px 6px rgb(0 0 0 / 4%), 0 12px 40px rgb(0 0 0 / 5%);
   --lime-primary-gradient: #202020;
   --lime-primary-gradient-simple: #202020;
   --surface: #fcfcfc;
@@ -227,6 +228,7 @@
   --lime-composer-context-surface-focus: #222222;
   --lime-composer-border: #3a3a3a;
   --lime-composer-border-focus: #606060;
+  --lime-composer-shadow: 0 2px 6px rgb(0 0 0 / 16%), 0 12px 40px rgb(0 0 0 / 20%);
   --lime-primary-gradient: #eeeeee;
   --lime-primary-gradient-simple: #eeeeee;
   --surface: #111111;

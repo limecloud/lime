@@ -135,6 +135,7 @@ export function isTaskCenterSendSourceCurrent(
     workspaceId: string | null;
     navigationEpoch: number | null;
     newChatAt: number | null;
+    committedSubmission?: boolean;
     composerDraftStatus?: Pick<
       ComposerDraftStatus,
       "generation" | "scope" | "identity"
@@ -145,16 +146,17 @@ export function isTaskCenterSendSourceCurrent(
   const source = options.sendSource;
   const binding = options.composerDraftCapture?.binding;
   const status = current.composerDraftStatus;
+  const receipt = options.acceptedResult?.receipt;
   if (binding && !status) return false;
+  if (receipt && receipt.sessionId !== acceptedSessionId) return false;
   const executionScope =
     options.acceptedResult?.kind === "runtime-accepted"
       ? options.acceptedResult.receipt.executionScope
       : undefined;
   if (
     executionScope &&
-    (executionScope.sourceWorkspaceId !==
-      (source?.workspaceId ?? binding?.scope.workspaceId) ||
-      options.acceptedResult?.receipt.sessionId !== acceptedSessionId)
+    executionScope.sourceWorkspaceId !==
+      (source?.workspaceId ?? binding?.scope.workspaceId)
   )
     return false;
   const acceptedWorkspaceId =
@@ -172,7 +174,11 @@ export function isTaskCenterSendSourceCurrent(
     const matchesIdentity =
       status.identity?.draftId === binding.identity.draftId &&
       status.identity?.scopeVersion === binding.identity.scopeVersion;
-    if (!matchesIdentity && !(promoted && status.identity === null))
+    // The controller can clear the accepted draft before persistence promotes it.
+    const acceptedAndCleared =
+      status.identity === null &&
+      (promoted || (receipt && current.committedSubmission));
+    if (!matchesIdentity && !acceptedAndCleared)
       return false;
   }
   if (
@@ -291,6 +297,8 @@ export function useWorkspaceTaskCenterSendRuntime<
   const isSendSourceCurrent = useCallback(
     (options: TaskCenterSessionReadyOptions, acceptedSessionId?: string) => {
       const latest = currentSendSourceRef.current;
+      const capture = options.composerDraftCapture;
+      const receipt = options.acceptedResult?.receipt;
       return isTaskCenterSendSourceCurrent(
         options,
         {
@@ -299,6 +307,10 @@ export function useWorkspaceTaskCenterSendRuntime<
           workspaceId: latest.taskCenterWorkspaceId ?? null,
           navigationEpoch: getComposerDraftNavigationEpoch?.() ?? null,
           newChatAt: latest.newChatAt ?? null,
+          committedSubmission:
+            capture && receipt
+              ? composerDraftCoordinator?.isSubmissionCommitted(capture, receipt)
+              : undefined,
           composerDraftStatus: composerDraftCoordinator?.getSnapshot(),
         },
         acceptedSessionId,

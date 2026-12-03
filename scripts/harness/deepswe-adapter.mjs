@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import process from "node:process";
@@ -26,6 +27,7 @@ import {
   writeRunContext,
 } from "./deepswe-adapter-core.mjs";
 import { createAppServerStdioTransport } from "./app-server-stdio-transport.mjs";
+import { canScoreTrial } from "./deepswe-failure.mjs";
 import {
   applyCandidateContinuation,
   candidateContinuationInstruction,
@@ -36,6 +38,38 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const repoRoot = path.resolve(__dirname, "../..");
 const localPierBin = path.join(repoRoot, ".lime/benchmark/tools/bin/pier");
+
+function prepareGoToolEnvironment(task, workspaceDir) {
+  const moduleFile = path.join(workspaceDir, "go.mod");
+  if (task.language !== "go" || !fs.existsSync(moduleFile)) return undefined;
+
+  const cacheDirName = ".deepswe-go";
+  const cacheDir = path.join(workspaceDir, cacheDirName);
+  const moduleDir = path.join(cacheDir, "dependency-manifest");
+  const caches = {
+    GOCACHE: path.join(cacheDir, "build"),
+    GOMODCACHE: path.join(cacheDir, "modules"),
+  };
+  for (const dir of [moduleDir, ...Object.values(caches)]) {
+    fs.mkdirSync(dir, { recursive: true });
+  }
+  fs.appendFileSync(
+    path.join(workspaceDir, ".git/info/exclude"),
+    `\n/${cacheDirName}/\n`,
+  );
+  fs.copyFileSync(moduleFile, path.join(moduleDir, "go.mod"));
+  const checksumFile = path.join(workspaceDir, "go.sum");
+  if (fs.existsSync(checksumFile)) {
+    fs.copyFileSync(checksumFile, path.join(moduleDir, "go.sum"));
+  }
+  execFileSync("go", ["mod", "download", "-modcacherw"], {
+    cwd: moduleDir,
+    env: { ...process.env, ...caches, GOWORK: "off" },
+    stdio: ["ignore", "pipe", "pipe"],
+    timeout: 180_000,
+  });
+  return { ...caches, GOPROXY: "off" };
+}
 
 function parseArgs(argv) {
   const options = {
@@ -48,7 +82,8 @@ function parseArgs(argv) {
     healthUrl: "http://127.0.0.1:3030/health",
     intervalMs: 2_000,
     invokeUrl: "http://127.0.0.1:3030/invoke",
-    firstVisibleOutputTimeoutMs: null,
+    // Let reasoning-heavy benchmark steps reach the provider's 300s idle window.
+    firstVisibleOutputTimeoutMs: 300_000,
     logPrefix: "[harness:deepswe]",
     manifestPath: "internal/test/deepswe-coding-slice-v2.json",
     maxOutputTokens: null,
@@ -200,7 +235,7 @@ Options:
   --max-output-tokens N     Override provider output limit for this diagnostic run
   --enable-thinking BOOL    Override thinking for this run: true or false
   --first-visible-output-timeout-ms N
-                            Override the first visible output deadline for this run
+                            First visible output deadline, default: 300000
   --max-provider-steps N    Stop after N completed provider steps, default: 32
   --token-budget N          Non-cached input plus output token budget, default: 500000
   --allow-live-provider    Required before a real model turn
@@ -314,24 +349,25 @@ async function main() {
       pierBin: options.pierBin,
       containerBin: options.containerBin,
     });
+    const patch = existingResult.patch || {
+      path: patchPath,
+      bytes: fs.statSync(patchPath).size,
+    };
+    const status = verifierCompletionStatus({
+      currentChain: existingResult.currentChain,
+      patch,
+      verification,
+    });
     writeJson(resultPath, {
       ...existingResult,
-      status: verifierCompletionStatus({
-        currentChain: existingResult.currentChain,
-        patch: existingResult.patch || {
-          path: patchPath,
-          bytes: fs.statSync(patchPath).size,
-        },
-        verification,
-      }),
-      patch: existingResult.patch || {
-        path: patchPath,
-        bytes: fs.statSync(patchPath).size,
-      },
+      status,
+      patch,
       verifierPrerequisites,
       verification,
     });
-    console.log(`${options.logPrefix} verified runDir=${options.runDir}`);
+    console.log(
+      `${options.logPrefix} status=${status} reward=${verification.reward} runDir=${options.runDir}`,
+    );
     return;
   }
 
@@ -344,6 +380,7 @@ async function main() {
   let stage = "prepare";
   let workspace = null;
   let currentChain = null;
+  let agentFailure = null;
   let patch = null;
   let verifierPrerequisites = null;
   let appServerTransport = null;
@@ -363,6 +400,7 @@ async function main() {
   try {
     stage = "prepare";
     workspace = prepareTaskWorkspace({ task, workspaceDir, runId });
+    const toolEnvironment = prepareGoToolEnvironment(task, workspaceDir);
     if (candidateContinuation) {
       workspace.continuation = applyCandidateContinuation({
         workspaceDir,
@@ -400,23 +438,31 @@ async function main() {
           ),
         }
       : task;
-    currentChain = await runCurrentChainTask({
-      options,
-      task: currentTask,
-      workspaceDir,
-      runDir,
-      runId,
-      ...(rpc ? { rpc } : {}),
-    });
+    let agentError;
+    try {
+      currentChain = await runCurrentChainTask({
+        options,
+        task: currentTask,
+        workspaceDir,
+        runDir,
+        runId,
+        toolEnvironment,
+        ...(rpc ? { rpc } : {}),
+      });
+    } catch (error) {
+      currentChain = currentChainFromError(error);
+      if (!currentChain) throw error;
+      agentError = error;
+    }
     stage = "patch";
     patch = capturePatch({
       workspaceDir,
       baseCommit: task.baseCommit,
       outputPath: path.join(runDir, "patch.diff"),
     });
-    if (currentChain.status !== "completed") {
+    if (!agentError && currentChain.status !== "completed") {
       stage = "agent-terminal";
-      throw new Error(
+      agentError = new Error(
         `Lime agent turn reached terminal status=${currentChain.status}${
           currentChain.terminalMessage
             ? ` message=${currentChain.terminalMessage}`
@@ -426,14 +472,14 @@ async function main() {
     }
     if (currentChain.providerStepExhaustion) {
       stage = "agent-terminal";
-      throw new Error(
+      agentError ||= new Error(
         `DeepSWE provider budget exhausted: reasons=${currentChain.providerStepExhaustion.reasons.join(",")} steps=${currentChain.providerStepExhaustion.stepCount}`,
       );
     }
-    if (patch.bytes === 0) {
-      throw new Error(
-        "Lime agent produced an empty patch after a completed turn",
-      );
+    if (agentError) {
+      stage = "agent-terminal";
+      agentFailure = classifyFailure(stage, agentError);
+      if (!canScoreTrial(currentChain, patch, agentFailure)) throw agentError;
     }
     stage = "verifier-preflight";
     verifierPrerequisites = runtimePrerequisites({
@@ -471,18 +517,24 @@ async function main() {
       currentChain,
       patch,
       verification,
+      ...(agentFailure ? { failure: agentFailure } : {}),
       continuation: candidateContinuation?.evidence || null,
     };
     writeJson(path.join(runDir, "adapter-result.json"), result);
-    writeJson(path.join(runDir, "failure-classification.json"), {
-      schemaVersion: "deepswe-failure-classification-v1",
-      generatedAt: new Date().toISOString(),
-      status: "passed",
-      stage: "complete",
-      owner: null,
-      message: null,
-    });
-    console.log(`${options.logPrefix} verified runDir=${runDir}`);
+    writeJson(
+      path.join(runDir, "failure-classification.json"),
+      agentFailure ?? {
+        schemaVersion: "deepswe-failure-classification-v1",
+        generatedAt: new Date().toISOString(),
+        status: "passed",
+        stage: "complete",
+        owner: null,
+        message: null,
+      },
+    );
+    console.log(
+      `${options.logPrefix} status=${result.status} reward=${verification.reward} runDir=${runDir}`,
+    );
   } catch (error) {
     currentChain ||= currentChainFromError(error);
     if (!patch && workspace && fs.existsSync(workspaceDir)) {
@@ -522,6 +574,7 @@ async function main() {
       currentChain,
       patch,
       failure,
+      ...(agentFailure && stage.startsWith("verifier") ? { agentFailure } : {}),
       verifierPrerequisites,
       continuation: candidateContinuation?.evidence || null,
     });

@@ -107,7 +107,7 @@ npm run harness:deepswe:desktop:aggregate -- .lime/benchmark/v2/desktop/controll
 5. 等待真实 terminal event，不靠固定 sleep 合成完成；wall timeout 必须先请求 current turn cancel 并等待 terminal，再固化失败 evidence。
 6. 每个 sampling step 投影 `provider.step`，导出逐步与累计 usage；provider step/token budget 由 runtime 在工具执行和下一次 sampling 前执行，adapter evidence 轮询只作 timeout race fallback，wall time 只做总兜底。
 7. 导出 Thread/Turn/Item、tool lifecycle、trajectory、`provider-steps.json`、patch 和运行上下文。
-8. 由 DeepSWE/Pier separate verifier 应用 patch 并生成 `reward.json`、`ctrf.json` 和 stdout。
+8. 回合正常完成或达到预算并确认终止后，由 DeepSWE/Pier separate verifier 对已固化候选评分，生成 `reward.json`、`ctrf.json` 和 stdout。空补丁由 verifier 评估基线，预算终止原因保留在试验结果中。
 9. 将失败归类为 `agent-runtime`、`model`、`tool-runtime`、`app-server`、`transport`、`harness`、`environment`、`verifier` 或 `budget`。
 10. terminal 或失败后先固化 partial/candidate patch，再清理临时 clone；run evidence 留在 `.lime/benchmark/v2/runs`。
 
@@ -146,6 +146,7 @@ adapter v6 默认最多运行 32 个 provider step、消耗 500,000 budget token
 必报：
 
 - pass@1；bake-off 时增加 pass@3 与 pass^3；
+- 已完成评分的试验数、通过数和整批覆盖率。只有完整批次发布 pass@k，单题的 Pier 分数仍独立落盘。
 - 每题 wall time、model latency、token/费用；
 - provider step 数、每步 usage、累计 usage 和预算终止原因；
 - tool calls、tool failures、approval/sandbox failures；

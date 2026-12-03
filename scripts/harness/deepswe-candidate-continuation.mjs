@@ -19,7 +19,19 @@ function normalizeString(value) {
 }
 
 function verifierFailureNames(result) {
-  const evidencePath = result?.verification?.evidence?.["test-stdout.txt"];
+  const evidence = result?.verification?.evidence;
+  const reportPath = evidence?.["ctrf.json"];
+  if (reportPath && fs.existsSync(reportPath)) {
+    const tests = readJson(reportPath)?.results?.tests;
+    if (Array.isArray(tests)) {
+      const failures = tests
+        .filter((test) => test?.status === "failed")
+        .map((test) => normalizeString(test.name))
+        .filter(Boolean);
+      return [...new Set(failures)].slice(0, 12);
+    }
+  }
+  const evidencePath = evidence?.["test-stdout.txt"];
   if (!evidencePath || !fs.existsSync(evidencePath)) {
     return [];
   }

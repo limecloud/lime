@@ -4,8 +4,28 @@ import {
   providerStepExhaustion,
   providerStepsFromCurrentFacts,
 } from "./deepswe-adapter-core.mjs";
+import { toolLifecycleFromCurrentFacts } from "./deepswe-provider-evidence.mjs";
 
 describe("DeepSWE provider step evidence", () => {
+  it("collects v2 tool items from canonical thread/read", () => {
+    const tools = [
+      { type: "commandExecution", id: "command", status: "completed" },
+      { type: "fileChange", id: "patch", status: "completed" },
+      { type: "dynamicToolCall", id: "tool", status: "failed" },
+    ];
+    expect(
+      toolLifecycleFromCurrentFacts({
+        threadRead: {
+          thread: {
+            turns: [
+              { items: [{ type: "reasoning", id: "summary" }, ...tools] },
+            ],
+          },
+        },
+      }),
+    ).toMatchObject({ itemCount: 3, items: tools });
+  });
+
   it("summarizes output and enforces comparable token accounting", () => {
     const summary = providerStepsFromCurrentFacts(
       {

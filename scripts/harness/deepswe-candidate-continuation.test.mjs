@@ -194,4 +194,35 @@ describe("DeepSWE candidate continuation", () => {
     ]);
     expect(prompt).toContain("previous Pier verifier reward was 0");
   }, 15_000);
+
+  it("uses structured Pier failures in language-independent continuation feedback", () => {
+    const fixture = createFixture();
+    const resultPath = path.join(fixture.runDir, "adapter-result.json");
+    const reportPath = path.join(fixture.runDir, "ctrf.json");
+    const result = JSON.parse(fs.readFileSync(resultPath, "utf8"));
+    result.verification.evidence["ctrf.json"] = reportPath;
+    fs.writeFileSync(resultPath, JSON.stringify(result));
+    fs.writeFileSync(
+      reportPath,
+      JSON.stringify({
+        results: {
+          tests: [
+            { name: "[p2p] project/evaluator.TestIndexes", status: "failed" },
+            { name: "[f2p] project/evaluator.TestSlices", status: "passed" },
+            { name: "[p2p] project/evaluator.TestIndexes", status: "failed" },
+          ],
+        },
+      }),
+    );
+
+    const continuation = loadCandidateContinuation({
+      runDir: fixture.runDir,
+      task: { id: "task-1", baseCommit: fixture.baseCommit },
+      providerPreference: "provider-1",
+      modelPreference: "model-1",
+    });
+    expect(continuation.evidence.verifier.failureNames).toEqual([
+      "[p2p] project/evaluator.TestIndexes",
+    ]);
+  }, 15_000);
 });

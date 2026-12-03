@@ -106,8 +106,9 @@ export const UserButton = styled.button<{ $collapsed?: boolean }>`
 `;
 
 export const UserName = styled.div<{ $collapsed?: boolean }>`
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 600;
+  line-height: 22px;
   text-align: left;
   white-space: nowrap;
   overflow: hidden;
@@ -489,7 +490,7 @@ export const MainNavList = styled.div`
   display: flex;
   flex-direction: column;
   gap: 2px;
-  margin-bottom: 10px;
+  margin-bottom: 18px;
 `;
 
 export const NavButton = styled.button<{
@@ -542,7 +543,8 @@ export const NavLabel = styled.span<{ $collapsed?: boolean }>`
   flex: 1;
   text-align: left;
   font-size: 14px;
-  line-height: 21px;
+  font-weight: 400;
+  line-height: 20px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

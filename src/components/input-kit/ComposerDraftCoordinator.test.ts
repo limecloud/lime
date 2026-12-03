@@ -83,10 +83,23 @@ describe("Composer draft coordination through explicit test-only bridge and real
     const capture = h.coordinator.captureSubmission("start");
     const businessSend = vi.fn(() => accepted());
     const actual = businessSend();
+    if (actual.kind !== "runtime-accepted") throw new Error("missing receipt");
     const cleanup = h.coordinator.settleSubmission(capture, actual);
     expect(businessSend).toHaveBeenCalledOnce();
     expect(h.controller.captureDraft().text).toBe("");
+    expect(h.coordinator.isSubmissionCommitted(capture, actual.receipt)).toBe(
+      true,
+    );
+    expect(
+      h.coordinator.isSubmissionCommitted(capture, {
+        ...actual.receipt,
+        clientUserMessageId: "other",
+      }),
+    ).toBe(false);
     h.controller.setText("later edit");
+    expect(h.coordinator.isSubmissionCommitted(capture, actual.receipt)).toBe(
+      false,
+    );
     gate.resolve(null);
     expect(await cleanup).toBe(true);
     await h.coordinator.idle();

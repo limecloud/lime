@@ -111,6 +111,19 @@ describe("DeepSWE current-chain adapter", () => {
     expect(verifierCompletionStatus({ currentChain, patch, reward: 1 })).toBe(
       "verified",
     );
+    expect(
+      verifierCompletionStatus({
+        currentChain: {
+          ...currentChain,
+          providerSteps: {
+            budgets: { exhausted: true, reasons: ["provider_steps"] },
+            steps: [{ finishReason: "stop" }],
+          },
+        },
+        patch,
+        reward: 1,
+      }),
+    ).toBe("verified");
     for (const input of [
       {
         currentChain: {
@@ -420,6 +433,9 @@ describe("DeepSWE current-chain adapter", () => {
       workspaceDir,
       runDir: root,
       runId: "run-1",
+      toolEnvironment: {
+        GOCACHE: path.join(workspaceDir, ".deepswe-go/build"),
+      },
       rpc,
     });
 
@@ -444,6 +460,14 @@ describe("DeepSWE current-chain adapter", () => {
       runtimeWorkspaceRoots: [workspaceDir],
       approvalPolicy: "never",
       sandbox: "workspace-write",
+      config: {
+        shell_environment_policy: {
+          set: { GOCACHE: path.join(workspaceDir, ".deepswe-go/build") },
+        },
+      },
+      developerInstructions: expect.stringContaining(
+        "Leave all changes uncommitted",
+      ),
       serviceName: "DeepSWE task-1",
       historyMode: "paginated",
       threadSource: "appServer",
@@ -819,6 +843,9 @@ describe("DeepSWE current-chain adapter", () => {
     ).toContain("diff --git");
     const solveScript = fs.readFileSync(replay.solvePath, "utf8");
     expect(solveScript).toContain(
+      "if [[ ! -s /solution/model.patch ]]; then exit 0; fi",
+    );
+    expect(solveScript).toContain(
       "git apply --binary --whitespace=nowarn /solution/model.patch",
     );
     expect(solveScript).toContain("git add -A");
@@ -908,7 +935,7 @@ exit 0
     );
 
     const result = runPierVerifier({
-      task: { taskDir },
+      task: { taskDir, language: "go" },
       runDir,
       runId: "colima-temp",
       patchPath,
@@ -928,6 +955,9 @@ exit 0
     });
     expect(childEnv.args).toEqual(
       expect.arrayContaining(["--verifier-env", "NEXTEST_DOUBLE_SPAWN=0"]),
+    );
+    expect(childEnv.args.includes("GOFLAGS=-p=1")).toBe(
+      process.platform === "darwin" && process.arch === "arm64",
     );
     expect(fs.statSync(childEnv.tmpdir).isDirectory()).toBe(true);
     expect(result.jobDir).toBe(
@@ -1002,6 +1032,18 @@ exit 0
         new Error("读取 provider SSE 失败: error decoding response body"),
       ).owner,
     ).toBe("model");
+    expect(
+      classifyFailure(
+        "agent-terminal",
+        new Error("Provider produced no user-visible output within 60000ms"),
+      ).owner,
+    ).toBe("agent-runtime");
+    expect(
+      classifyFailure(
+        "agent-terminal",
+        new Error("upstream connect error or disconnect/reset before headers"),
+      ).owner,
+    ).toBe("transport");
     expect(
       classifyFailure("patch", new Error("spawnSync git ENOBUFS")).owner,
     ).toBe("harness");

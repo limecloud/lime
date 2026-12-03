@@ -44,10 +44,15 @@ export const InputBarContainer = styled.div`
   container: composer / inline-size;
   min-width: 0;
   position: relative;
-  border: 0;
+  border: 0.5px solid var(--lime-composer-border);
   border-radius: 22px;
   padding: 14px 12px 0;
-  background: var(--lime-surface);
+  background: var(--lime-composer-surface);
+  box-shadow: var(--lime-composer-shadow);
+
+  &:focus-within {
+    border-color: var(--lime-composer-border-focus);
+  }
 
   &.file-dragging {
     border: 1px dashed var(--lime-brand-strong);
@@ -172,7 +177,7 @@ export const StyledComposerEditor = styled(ComposerEditor)`
   }
 
   &[data-empty="true"]::before {
-    color: hsl(var(--muted-foreground) / 0.78);
+    color: var(--lime-text-muted);
   }
 
   p {

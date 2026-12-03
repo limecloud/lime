@@ -1,0 +1,7 @@
+interface:
+  display_name: "Lime GUI 续测"
+  short_description: "用 Playwright 验证浏览器与 Electron fixture，安装态用 Computer Use"
+  default_prompt: "用 $lime-playwright-e2e 选择对应的 GUI 验证入口并核对实际证据等级。"
+
+policy:
+  allow_implicit_invocation: true

@@ -49,6 +49,8 @@ interface ComposerUtilityBarProps extends Partial<ComposerModeState> {
   projectOpen?: boolean;
   onProjectOpenChange?: (open: boolean) => void;
   showModeControls?: boolean;
+  compactModeTrigger?: boolean;
+  projectAccessory?: React.ReactNode;
   className?: string;
   projectTriggerClassName?: string;
   projectTriggerContentClassName?: string;
@@ -209,6 +211,8 @@ function ComposerUtilityBarWorkspace({
   projectOpen,
   onProjectOpenChange,
   showModeControls = true,
+  compactModeTrigger = false,
+  projectAccessory,
   className,
   projectTriggerClassName,
   projectTriggerContentClassName,
@@ -519,18 +523,24 @@ function ComposerUtilityBarWorkspace({
         </PopoverContent>
       </Popover>
 
+      {projectAccessory}
       {showModeControls ? (
         <>
-          <span
-            className="h-4 w-px bg-[color:var(--lime-surface-border)]"
-            aria-hidden
-          />
+          {!compactModeTrigger ? (
+            <span
+              className="h-4 w-px bg-[color:var(--lime-surface-border)]"
+              aria-hidden
+            />
+          ) : null}
           <>
             <Popover open={modePopoverOpen} onOpenChange={setModePopoverOpen}>
               <PopoverTrigger asChild>
                 <button
                   type="button"
-                  className="inline-flex h-7 min-w-0 max-w-[180px] items-center gap-1.5 rounded-lg px-2 text-xs font-medium text-[color:var(--lime-text)] transition hover:bg-[color:var(--lime-surface-hover)] hover:text-[color:var(--lime-text-strong)]"
+                  className={cn(
+                    "inline-flex h-7 min-w-0 max-w-[180px] items-center gap-1.5 rounded-lg px-2 text-xs font-medium text-[color:var(--lime-text)] transition hover:bg-[color:var(--lime-surface-hover)] hover:text-[color:var(--lime-text-strong)]",
+                    compactModeTrigger && "ms-auto",
+                  )}
                   title={`${copy.modeLabel}: ${remote ? t("settings.cloudDesktop.cloudMode") : resolvedModeLabel}`}
                   data-testid="composer-utility-mode"
                   data-utility-action="mode-picker"
@@ -541,17 +551,19 @@ function ComposerUtilityBarWorkspace({
                   ) : (
                     <Monitor className="h-3.5 w-3.5 shrink-0 text-[color:var(--lime-info)]" />
                   )}
-                  <span className="truncate">
+                  <span className={compactModeTrigger ? "sr-only" : "truncate"}>
                     {remote
                       ? t("settings.cloudDesktop.cloudMode")
                       : resolvedModeLabel}
                   </span>
-                  <ChevronDown className="h-3 w-3 shrink-0 text-[color:var(--lime-text-muted)]" />
+                  {!compactModeTrigger ? (
+                    <ChevronDown className="h-3 w-3 shrink-0 text-[color:var(--lime-text-muted)]" />
+                  ) : null}
                 </button>
               </PopoverTrigger>
               <PopoverContent
-                align="start"
-                side="bottom"
+                align={compactModeTrigger ? "end" : "start"}
+                side={compactModeTrigger ? "top" : "bottom"}
                 sideOffset={8}
                 className="z-[70] w-[216px] rounded-xl border border-[color:var(--lime-surface-border)] bg-[color:var(--lime-surface)] p-1.5 text-[color:var(--lime-text-strong)] shadow-[0_24px_60px_-30px_var(--lime-shadow-color)]"
                 data-testid="composer-utility-mode-menu"

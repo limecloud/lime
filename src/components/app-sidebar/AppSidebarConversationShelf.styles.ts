@@ -3,7 +3,7 @@ import styled from "styled-components";
 export const ConversationShelf = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 22px;
+  gap: 20px;
   margin: 4px 0 12px;
 `;
 
@@ -23,7 +23,7 @@ export const ConversationSectionHeader = styled.div`
   justify-content: space-between;
   gap: 8px;
   min-height: 25px;
-  padding: 0 4px;
+  padding: 0 8px;
   color: var(--sidebar-muted);
 `;
 
@@ -56,13 +56,20 @@ export const ConversationSectionToggle = styled.button`
   cursor: pointer;
 
   svg {
+    order: 1;
     width: 12px;
     height: 12px;
     transform: rotate(-90deg);
   }
 
   &[aria-expanded="true"] svg {
+    opacity: 0;
     transform: none;
+  }
+
+  ${ConversationSectionHeader}:hover & svg,
+  &:focus-visible svg {
+    opacity: 1;
   }
 
   &:focus-visible {
@@ -78,8 +85,9 @@ export const ConversationSectionTitle = styled.h2`
   padding: 0;
   margin: 0;
   color: inherit;
-  font-size: 12px;
-  font-weight: 500;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 18px;
   white-space: nowrap;
 `;
 
@@ -117,7 +125,7 @@ export const ConversationActionButton = styled.button`
 export const ConversationList = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 1px;
   flex: 1;
   min-height: 0;
   overflow: visible;
@@ -139,14 +147,15 @@ export const ConversationList = styled.div`
 
 export const ConversationListMoreButton = styled.button`
   width: 100%;
-  min-height: 26px;
+  min-height: 30px;
   border: none;
   border-radius: 7px;
-  padding: 0 7px;
+  padding: 0 8px;
   background: transparent;
   color: var(--sidebar-muted);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 400;
+  line-height: 18px;
   text-align: left;
   cursor: pointer;
 

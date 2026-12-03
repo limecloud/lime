@@ -91,6 +91,7 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
   projectId = null,
   openedProjects = [],
   onProjectContextChange,
+  onOpenPluginDirectory,
   sessionId = null,
   pluginSuggestions = [],
   pluginSuggestionsError = null,
@@ -604,6 +605,7 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
         projectId={projectId}
         openedProjects={openedProjects}
         onProjectContextChange={onProjectContextChange}
+        onOpenPluginDirectory={onOpenPluginDirectory}
         projectOpen={projectPickerOpen}
         onProjectOpenChange={setProjectPickerOpen}
         sessionId={sessionId}

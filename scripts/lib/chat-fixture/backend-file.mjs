@@ -15,6 +15,7 @@ import {
   GREETING_SUMMARY_TEXT,
   GREETING_DONE_TEXT,
   RUNNING_TEXT,
+  TEXT_FIXTURE_PROVIDER_NAME,
   TEXT_PROVIDER_FIXTURE_API_KEY,
 } from "./constants.mjs";
 import { writeFixtureBackend } from "./backend-script.mjs";

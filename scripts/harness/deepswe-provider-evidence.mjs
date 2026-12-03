@@ -6,10 +6,14 @@ import {
 } from "./deepswe-value-utils.mjs";
 
 const TOOL_ITEM_TYPES = new Set([
+  "commandExecution",
+  "fileChange",
+  "mcpToolCall",
+  "dynamicToolCall",
+  "collabAgentToolCall",
   "command",
   "command_execution",
   "file_artifact",
-  "mcpToolCall",
   "mcp_tool_call",
   "tool",
   "toolCall",

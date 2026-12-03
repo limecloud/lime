@@ -34,7 +34,11 @@ interface AppSidebarProjectConversationGroupsProps {
 const ProjectGroup = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 1px;
+
+  & + & {
+    margin-top: 7px;
+  }
 `;
 
 const ProjectHeader = styled.div`
@@ -69,8 +73,8 @@ const ProjectButton = styled.button<{ $active: boolean }>`
   }
 
   svg {
-    width: 16px;
-    height: 16px;
+    width: 15px;
+    height: 15px;
     flex-shrink: 0;
     color: var(--sidebar-muted);
   }
@@ -83,8 +87,8 @@ const ProjectName = styled.span`
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: 14px;
-  font-weight: 430;
-  line-height: 21px;
+  font-weight: 400;
+  line-height: 20px;
 `;
 
 const ProjectMenuButton = styled.button`
@@ -126,8 +130,8 @@ const ProjectMenuButton = styled.button`
 const ProjectConversationList = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  padding-left: 18px;
+  gap: 1px;
+  padding-left: 24px;
 `;
 
 const ProjectActions = styled.div`

@@ -9,7 +9,8 @@ function isBudgetExhausted(currentChain) {
   if (
     currentChain.providerStepExhaustion ||
     currentChain.budgetCancellation ||
-    currentChain.providerSteps?.budgets?.exhausted
+    (currentChain.providerSteps?.budgets?.reasons?.includes("token_budget") &&
+      currentChain.status !== "completed")
   ) {
     return true;
   }
@@ -21,6 +22,28 @@ function isBudgetExhausted(currentChain) {
 function patchBytes(patch) {
   const bytes = Number(patch?.bytes);
   return Number.isFinite(bytes) ? bytes : 0;
+}
+
+function hasCompletedCandidate(currentChain, patch) {
+  return (
+    currentChain?.status === "completed" &&
+    !isBudgetExhausted(currentChain) &&
+    patchBytes(patch) > 0
+  );
+}
+
+export function canScoreTrial(currentChain, patch, failure) {
+  if (!Number.isSafeInteger(patch?.bytes) || patch.bytes < 0) return false;
+  const status = currentChain?.terminalStatus || currentChain?.status;
+  if (status === "completed" && !failure) {
+    return !isBudgetExhausted(currentChain);
+  }
+  return (
+    failure?.owner === "budget" &&
+    ["completed", "interrupted", "canceled", "cancelled", "aborted"].includes(
+      status,
+    )
+  );
 }
 
 /**
@@ -36,10 +59,7 @@ export function verifierCompletionStatus(input) {
   const reward =
     input.reward ?? input.verification?.reward ?? input.verification?.score;
   const complete =
-    currentChain.status === "completed" &&
-    !isBudgetExhausted(currentChain) &&
-    patchBytes(input.patch) > 0 &&
-    reward === 1;
+    hasCompletedCandidate(currentChain, input.patch) && reward === 1;
   return complete ? "verified" : "verified_with_product_failure";
 }
 
@@ -53,7 +73,9 @@ export function classifyFailure(stage, error) {
   ) {
     owner = "harness";
   } else if (
-    /fetch failed|ECONNRESET|ECONNREFUSED|DevBridge health/i.test(message)
+    /fetch failed|ECONNRESET|ECONNREFUSED|disconnect\/reset before headers|DevBridge health/i.test(
+      message,
+    )
   ) {
     owner = "transport";
   } else if (
@@ -62,6 +84,10 @@ export function classifyFailure(stage, error) {
     )
   ) {
     owner = "budget";
+  } else if (
+    /Provider produced no user-visible output within \d+ms/i.test(message)
+  ) {
+    owner = "agent-runtime";
   } else if (
     /provider|model|api key|authentication|rate.limit/i.test(message)
   ) {
