@@ -29,7 +29,7 @@ const MISTRAL_VISION_PATTERN =
   /\b(pixtral|mistral-(?:small-latest|large-2512|medium-3\.1))(?:[._/-]|\b)/i;
 const GEMMA_VISION_PATTERN = /\bgemma-3(?!n)(?:[._/-]|\b)/i;
 const LLAMA_VISION_PATTERN = /\bllama-4-(?:maverick|scout)(?:[._/-]|\b)/i;
-const MINIMAX_VISION_PATTERN = /^minimax-(?:m3|m3\.1-flash)$/i;
+const MINIMAX_VISION_PATTERN = /^minimax-(?:m4|m3|m3\.1-flash)$/i;
 const CURRENT_MULTIMODAL_PATTERN =
   /^(?:kimi-k3|kimi-for-coding(?:-highspeed)?|k3(?:-256k)?|mimo-v2\.6-(?:pro(?:-ultraspeed)?|flash)|deepseek-(?:flash|v4\.1-flash(?:-1017)?))$/i;
 const EMBEDDING_PATTERN =
