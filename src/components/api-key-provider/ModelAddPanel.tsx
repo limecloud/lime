@@ -72,7 +72,10 @@ import {
   type ProviderModelFetchStatusCopy,
 } from "./providerModelFetchHelpers";
 import { formatProviderConnectionError } from "./providerConnectionError";
-import { filterMiniMaxCatalogModels } from "@/lib/model/minimaxCatalogPolicy";
+import {
+  filterMiniMaxCatalogModels,
+  miniMaxCatalogModelIds,
+} from "@/lib/model/minimaxCatalogPolicy";
 
 export type ModelAddView = "catalog" | "configure";
 export type ModelCatalogCategory =
@@ -511,8 +514,8 @@ const RESOURCE_PROVIDER_DEFAULT_MODELS: Record<string, string[]> = {
   alibaba: ["qwen3.7-plus", "qwen3.8-flash", "qwen3.8-max"],
   xiaomi: ["mimo-v2.6-flash", "mimo-v2.6-pro"],
   xai: ["grok-4.7"],
-  minimax: ["MiniMax-M3.1-Flash", "MiniMax-M4", "MiniMax-M3"],
-  "minimax-cn": ["MiniMax-M3.1-Flash", "MiniMax-M4", "MiniMax-M3"],
+  minimax: [...miniMaxCatalogModelIds],
+  "minimax-cn": [...miniMaxCatalogModelIds],
   agnes: ["agnes-image-2.1-flash"],
   sensenova: [],
 };
