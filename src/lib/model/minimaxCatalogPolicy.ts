@@ -5,7 +5,7 @@ export function filterMiniMaxCatalogModels<T extends { id: string }>(
   configuredModelIds: string[] = [],
 ): T[] {
   if (!["minimax", "minimax-cn"].includes(providerId)) return models;
-  const current = ["MiniMax-M3.1-Flash", "MiniMax-M3"];
+  const current = ["MiniMax-M3.1-Flash", "MiniMax-M4", "MiniMax-M3"];
   return models
     .filter(
       (model) =>

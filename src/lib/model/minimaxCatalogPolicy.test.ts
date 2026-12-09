@@ -11,6 +11,7 @@ import {
 } from "./providerModelsCatalog";
 
 const ids = [
+  "MiniMax-M4",
   "MiniMax-M2.7",
   "MiniMax-M3",
   "MiniMax-M3.1-Flash-Preview",
@@ -25,6 +26,8 @@ describe("MiniMax discovered catalog choices", () => {
   it.each([
     ["minimax", "MiniMax-M3.1-Flash"],
     ["minimax-cn", "MiniMax-M3.1-Flash"],
+    ["minimax", "MiniMax-M4"],
+    ["minimax-cn", "MiniMax-M4"],
     ["minimax", "MiniMax-M3"],
     ["minimax-cn", "MiniMax-M3"],
   ])("allows screenshot input for configured %s/%s", (providerId, modelId) => {
@@ -58,7 +61,12 @@ describe("MiniMax discovered catalog choices", () => {
           providerId,
           ids.map((id) => ({ id })),
         ).map((m) => m.id),
-      ).toEqual(["MiniMax-M3.1-Flash", "MiniMax-M3", "speech-2.8-hd"]);
+      ).toEqual([
+        "MiniMax-M3.1-Flash",
+        "MiniMax-M4",
+        "MiniMax-M3",
+        "speech-2.8-hd",
+      ]);
     },
   );
 
@@ -87,6 +95,7 @@ describe("MiniMax discovered catalog choices", () => {
     );
     expect(ordinary.modelIds).toEqual([
       "MiniMax-M3.1-Flash",
+      "MiniMax-M4",
       "MiniMax-M3",
       "speech-2.8-hd",
     ]);

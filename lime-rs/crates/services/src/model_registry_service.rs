@@ -1004,6 +1004,7 @@ fn infer_vision_capability(
         model_tail,
         "minimax-m3"
             | "minimax-m3.1-flash"
+            | "minimax-m4"
             | "kimi-k3"
             | "kimi-for-coding"
             | "kimi-for-coding-highspeed"
@@ -4862,6 +4863,8 @@ mod tests {
             ("xiaomi", "mimo-v2.6-flash"),
             ("deepseek", "deepseek-flash"),
             ("minimax-cn", "MiniMax-M3.1-Flash"),
+            ("minimax", "MiniMax-M4"),
+            ("minimax-cn", "MiniMax-M4"),
             ("xai", "grok-4.7"),
         ] {
             assert!(
